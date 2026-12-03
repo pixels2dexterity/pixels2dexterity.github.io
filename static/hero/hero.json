@@ -1,0 +1,108 @@
+{
+ "clip": "002045",
+ "object": "coffee pot",
+ "fps": 30.005,
+ "n": 150,
+ "unit": 0.0001,
+ "frame": "MuJoCo world, z up, metres; desk top at z = 0; poses are x y z + quaternion x y z w",
+ "K": [
+  [
+   512.0,
+   0.0,
+   511.5
+  ],
+  [
+   0.0,
+   512.0,
+   511.5
+  ],
+  [
+   0.0,
+   0.0,
+   1.0
+  ]
+ ],
+ "image": [
+  1024,
+  1024
+ ],
+ "video": "hero_input.mp4",
+ "chosen": 4,
+ "n_cand": 32,
+ "layout": {
+  "hands": {
+   "offset": 0,
+   "dtype": "int16",
+   "shape": [
+    150,
+    2,
+    778,
+    3
+   ]
+  },
+  "faces_l": {
+   "offset": 1400400,
+   "dtype": "uint16",
+   "shape": [
+    1538,
+    3
+   ]
+  },
+  "faces_r": {
+   "offset": 1409628,
+   "dtype": "uint16",
+   "shape": [
+    1538,
+    3
+   ]
+  },
+  "obj": {
+   "offset": 1418856,
+   "dtype": "float32",
+   "shape": [
+    150,
+    7
+   ]
+  },
+  "cam": {
+   "offset": 1423056,
+   "dtype": "float32",
+   "shape": [
+    150,
+    7
+   ]
+  },
+  "mesh_v": {
+   "offset": 1427256,
+   "dtype": "float32",
+   "shape": [
+    7199,
+    3
+   ]
+  },
+  "mesh_f": {
+   "offset": 1513644,
+   "dtype": "uint16",
+   "shape": [
+    8996,
+    3
+   ]
+  },
+  "ghost_v": {
+   "offset": 1567620,
+   "dtype": "float32",
+   "shape": [
+    1288,
+    3
+   ]
+  },
+  "ghost_f": {
+   "offset": 1583076,
+   "dtype": "uint16",
+   "shape": [
+    1399,
+    3
+   ]
+  }
+ }
+}

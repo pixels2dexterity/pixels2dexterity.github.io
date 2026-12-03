@@ -3,14 +3,13 @@
   Project page: "From Pixels to Physically Consistent Dexterity" (pixels2dexterity.github.io).
   data-draft="true"  -> placeholders are highlighted in amber and a draft bar is shown.
   data-draft="false" -> placeholder highlight is hidden; missing videos show "Coming soon".
-  Fill every element marked class="ph" before switching to "false".
 -->
 <html lang="en" data-draft="false">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>From Pixels to Physically Consistent Dexterity</title>
-  <meta name="description" content="From Pixels to Physically Consistent Dexterity. Candidate hand–object trajectories from video are executed in physics simulation, and only the physically consistent ones are kept.">
+  <meta name="description" content="From Pixels to Physically Consistent Dexterity. One RGB video in; dexterous hand–object motion that holds up in physics out.">
   <!-- Draft: keep the page out of search engines until the paper is public. Remove this line to allow indexing. -->
   <meta name="robots" content="noindex, nofollow">
   <meta property="og:title" content="From Pixels to Physically Consistent Dexterity">
@@ -18,10 +17,12 @@
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://pixels2dexterity.github.io/">
   <link rel="canonical" href="https://pixels2dexterity.github.io/">
-  <!-- <meta property="og:image" content="static/img/og.jpg">  TODO: 1200x630 teaser still -->
-  <meta name="theme-color" content="#fbfaf7" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#121110" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0a0e18" media="(prefers-color-scheme: dark)">
   <link rel="icon" href="static/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="static/css/style.css">
   <script>
     /* Apply a stored theme before first paint. */
@@ -35,78 +36,6 @@
 </head>
 <body>
 
-<!-- Shared SVG definitions (gradients, cube symbol). Kept rendered at 0x0 so every inline SVG can reference them. -->
-<svg class="svg-defs" aria-hidden="true" focusable="false" width="0" height="0">
-  <defs>
-    <linearGradient id="g-skin" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" style="stop-color:var(--skin-hi)"/><stop offset="1" style="stop-color:var(--skin-lo)"/>
-    </linearGradient>
-    <linearGradient id="g-mano" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" style="stop-color:var(--mano-hi)"/><stop offset="1" style="stop-color:var(--mano-lo)"/>
-    </linearGradient>
-    <linearGradient id="g-robot" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" style="stop-color:var(--robot-lo)"/><stop offset=".38" style="stop-color:var(--robot-hi)"/><stop offset="1" style="stop-color:var(--robot-lo)"/>
-    </linearGradient>
-    <linearGradient id="g-robot-v" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" style="stop-color:var(--robot-hi)"/><stop offset="1" style="stop-color:var(--robot-lo)"/>
-    </linearGradient>
-    <linearGradient id="g-wall" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" style="stop-color:var(--wall-hi)"/><stop offset="1" style="stop-color:var(--wall-lo)"/>
-    </linearGradient>
-    <linearGradient id="g-table" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" style="stop-color:var(--table-hi)"/><stop offset="1" style="stop-color:var(--table-lo)"/>
-    </linearGradient>
-    <linearGradient id="g-sky" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" style="stop-color:var(--sky-hi)"/><stop offset="1" style="stop-color:var(--sky-lo)"/>
-    </linearGradient>
-    <linearGradient id="g-floor-fade" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" style="stop-color:var(--sky-lo);stop-opacity:.85"/><stop offset=".55" style="stop-color:var(--sky-lo);stop-opacity:0"/>
-    </linearGradient>
-    <linearGradient id="g-obj-top" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" style="stop-color:var(--obj-top-hi)"/><stop offset="1" style="stop-color:var(--obj-top)"/>
-    </linearGradient>
-    <linearGradient id="g-obj-left" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" style="stop-color:var(--obj-left)"/><stop offset="1" style="stop-color:var(--obj-left-lo)"/>
-    </linearGradient>
-    <linearGradient id="g-obj-right" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" style="stop-color:var(--obj-right)"/><stop offset="1" style="stop-color:var(--obj-right-lo)"/>
-    </linearGradient>
-    <pattern id="p-checker" width="18" height="18" patternUnits="userSpaceOnUse" patternTransform="skewX(-38)">
-      <rect width="18" height="18" style="fill:var(--floor-a)"/>
-      <rect width="9" height="9" style="fill:var(--floor-b)"/>
-      <rect x="9" y="9" width="9" height="9" style="fill:var(--floor-b)"/>
-    </pattern>
-    <filter id="f-soft" x="-60%" y="-200%" width="220%" height="500%">
-      <feGaussianBlur stdDeviation="2.6"/>
-    </filter>
-    <!-- Shaded object (an isometric box). Centre of the symbol is the front-top corner of the side faces. -->
-    <symbol id="cube" viewBox="-15 -17 30 34" overflow="visible">
-      <path d="M0,-15 L13,-7.5 L0,0 L-13,-7.5Z" fill="url(#g-obj-top)"/>
-      <path d="M-13,-7.5 L0,0 L0,15 L-13,7.5Z" fill="url(#g-obj-left)"/>
-      <path d="M0,0 L13,-7.5 L13,7.5 L0,15Z" fill="url(#g-obj-right)"/>
-      <path d="M0,-15 L13,-7.5 L13,7.5 L0,15 L-13,7.5 L-13,-7.5Z M-13,-7.5 L0,0 L13,-7.5 M0,0 L0,15" fill="none" style="stroke:var(--obj-edge)" stroke-width=".7" stroke-linejoin="round"/>
-    </symbol>
-    <!-- Human hand (palm toward viewer, fingers up, origin = palm centre). Colours come from --hb / --hh / --hs on the <use>. -->
-    <g id="hand">
-      <rect x="-12" y="8" width="24" height="64" rx="10" class="h-fill"/>
-      <path d="M-14,6 L-25.6,-1.5 L-32.5,-11.3" class="h-base" stroke-width="9.5"/>
-      <line x1="-11.5" y1="-12" x2="-15.1" y2="-37.7" class="h-base" stroke-width="8.4"/>
-      <line x1="-3.8" y1="-14" x2="-4.8" y2="-43" class="h-base" stroke-width="8.6"/>
-      <line x1="3.8" y1="-13" x2="5.6" y2="-38.9" class="h-base" stroke-width="8.2"/>
-      <line x1="11" y1="-10" x2="15.2" y2="-29.6" class="h-base" stroke-width="7.2"/>
-      <rect x="-17" y="-17" width="34" height="34" rx="12" class="h-fill"/>
-      <ellipse cx="-5" cy="-4" rx="9" ry="10" class="h-glow"/>
-      <path d="M-13.6,-13 L-16.6,-35.5 M-5.6,-15 L-6.5,-40.5 M2.2,-14 L3.8,-36.6 M9.6,-11 L13.3,-27.6 M-16.5,2.5 L-25.8,-3.2" class="h-hi" stroke-width="2.2"/>
-      <path d="M-17.3,-25 l7,-.8 M-8.5,-29 l7.2,-.2 M.8,-26.5 l7.2,.6 M9.8,-19.6 l6.8,1.4 M-20.4,-26.6 l0,0" class="h-crease"/>
-    </g>
-    <!-- Same object with its triangle mesh drawn on the shaded faces. -->
-    <symbol id="cube-mesh" viewBox="-15 -17 30 34" overflow="visible">
-      <use href="#cube" x="-15" y="-17" width="30" height="34"/>
-      <path d="M-13,-7.5 L13,-7.5 M0,-15 L0,0 M-13,-7.5 L0,15 M-6.5,-3.75 L-6.5,11.25 M0,0 L13,7.5 M6.5,-3.75 L6.5,11.25 M-13,0 L0,7.5 M0,7.5 L13,0 M-6.5,-11.25 L6.5,-3.75 M6.5,-11.25 L-6.5,-3.75" fill="none" style="stroke:var(--obj-wire)" stroke-width=".45"/>
-    </symbol>
-  </defs>
-</svg>
-
 <div class="draft-bar" role="note">
   <strong>Draft preview</strong> · amber marks are placeholders · this page is not published
 </div>
@@ -115,8 +44,8 @@
   <div class="topnav-inner">
     <a class="topnav-brand" href="#top" aria-label="Back to top"><img src="static/img/favicon.svg" alt="" width="22" height="22"><span class="brand-text">From Pixels to Physically Consistent Dexterity</span></a>
     <div class="topnav-links">
-      <a href="#abstract">Abstract</a>
       <a href="#method">Method</a>
+      <a href="#abstract">Abstract</a>
       <a href="#results">Results</a>
     </div>
     <button class="theme-toggle" type="button" aria-label="Switch colour theme" title="Switch colour theme">
@@ -130,16 +59,16 @@
 
   <!-- ===================== HERO ===================== -->
   <header class="hero wrap">
-    <h1 class="title">From Pixels to <span class="accent">Physically Consistent</span> Dexterity</h1>
-    <p class="subtitle">Monocular RGB video in, dexterous hand–object trajectories that hold up in physics out.</p>
+    <h1 class="title">From <span class="t-red">Pixels</span> to <span class="t-blue">Physically Consistent</span> Dexterity</h1>
+    <p class="subtitle">One RGB video in. Dexterous hand–object motion that holds up in physics out.</p>
 
     <ul class="authors">
-      <li>S. T. Belen</li>
-      <li>E. Kunduracıoğlu</li>
-      <li>Ö. Öğüz</li>
+      <li>Süleyman Talha Belen</li>
+      <li>Ece Kunduracıoğlu</li>
+      <li>Özgür S. Öğüz</li>
     </ul>
     <ul class="affils">
-      <li>Bilkent University</li>
+      <li><img class="affil-logo" src="static/img/bilkent.svg" alt="" width="34" height="34">Bilkent University</li>
     </ul>
 
     <div class="links">
@@ -162,373 +91,376 @@
     </div>
   </header>
 
-  <!-- ===================== TEASER ===================== -->
-  <section class="wrap teaser" aria-label="Teaser video">
-    <figure>
-      <div class="media" style="--ar: 16 / 9" data-label="Teaser video" data-file="static/videos/teaser.mp4">
-        <video autoplay muted loop playsinline preload="auto">
-          <source src="static/videos/teaser.mp4" type="video/mp4">
-        </video>
+  <!-- ===================== TEASER: input video -> what our system produces in physics ===================== -->
+  <section class="teaser wrap" aria-label="The input video and the physics rollout our system keeps for it">
+    <div class="pair3d" id="pair3d">
+      <div class="pane pane-in">
+        <p class="pane-label"><span class="pl-k">Input</span><span class="pl-d">one RGB video, and our physics trials over it</span></p>
+        <div class="pane-box vid-box">
+          <video id="heroVideo" muted playsinline loop autoplay preload="auto" aria-label="Input: a person picks up a coffee pot (HOT3D test video)">
+            <source src="static/hero/hero_input.mp4" type="video/mp4">
+          </video>
+          <canvas id="heroOverlay" class="vid-overlay" aria-label="The simulated pot of each physics trial that passes the start rule, drawn over the video from the camera"></canvas>
+          <canvas id="heroTrials" class="vid-trials" aria-hidden="true"></canvas>
+          <div class="ov-seg" role="group" aria-label="What to draw over the video">
+            <button type="button" data-ov="trials" aria-pressed="true">trials</button>
+            <button type="button" data-ov="kept" aria-pressed="false">kept trial</button>
+            <button type="button" data-ov="none" aria-pressed="false">video only</button>
+          </div>
+        </div>
+        <div class="trial-score" id="trialScore">
+          <p class="ts-head"><b>The 32 trials</b><span>score = how well its pot covers the pot in the video</span></p>
+          <div class="ts-groups">
+            <div class="ts-g" data-g="ok"><div class="ts-bars" role="list" aria-label="Trials that pass the start rule, by score"></div><p class="ts-lab">pass the start rule, by score</p></div>
+            <div class="ts-g" data-g="push"><div class="ts-bars" role="list" aria-label="Trials ruled out: they push the pot before the grasp"></div><p class="ts-lab"><span class="x">✕</span> push it early</p></div>
+            <div class="ts-g" data-g="hand"><div class="ts-bars" role="list" aria-label="Trials ruled out: they start with the pot in the hand"></div><p class="ts-lab"><span class="x">✕</span> start with it in the hand</p></div>
+          </div>
+          <ul class="ts-legend">
+            <li><i class="tl tl-kept"></i>kept</li>
+            <li><i class="tl tl-ok"></i>other trials that pass the start rule</li>
+            <li><i class="tl tl-no"></i>ruled out</li>
+            <li><i class="tl tl-obs"></i>the pot in the video</li>
+          </ul>
+          <p class="ts-info" aria-live="polite"></p>
+        </div>
       </div>
-      <figcaption>
-        <b>Teaser.</b> A human video (left) and the physics rollout of the trajectory that was kept (right).
-      </figcaption>
-    </figure>
 
-    <p class="tldr">
-      <b>TL;DR</b> One RGB video does not pin down a single 3D hand–object motion, so we do not trust one reconstruction.
+      <div class="pair-arrow" aria-hidden="true">
+        <span class="pa-line"></span>
+        <span class="pa-dot"><svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6"/></svg></span>
+        <span class="pa-txt">our system</span>
+      </div>
+
+      <div class="pane pane-out">
+        <p class="pane-label"><span class="pl-k pl-blue">Output</span><span class="pl-d">the trial we keep, executed in physics</span></p>
+        <div class="pane-box gl-box">
+          <canvas id="heroGL" aria-label="The trajectory our system keeps for this video, executed by simulated hands in MuJoCo. Drag to rotate."></canvas>
+          <span class="drag-hint" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg>drag to rotate</span>
+          <p class="stage-nogl">The 3D view needs WebGL.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="scrub" id="heroScrub">
+      <button class="stage-btn icon" id="heroPlay" type="button" aria-label="Pause">
+        <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="5.5" width="3.4" height="13" rx="1"/><rect x="13.6" y="5.5" width="3.4" height="13" rx="1"/></svg>
+        <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>
+      </button>
+      <div class="scrub-track" id="scrubTrack" role="slider" tabindex="0" aria-label="Time in the clip" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <i class="scrub-fill"></i>
+        <i class="scrub-mark" id="scrubMark" hidden><span>pot leaves the table</span></i>
+        <i class="scrub-head"></i>
+      </div>
+    </div>
+
+    <p class="teaser-cap">
+      A held-out HOT3D test video. On the left, the simulated pot of each of our physics trials is drawn over the video,
+      with the verdict for all 32 trials below; on the right, the trial our system keeps, executed by simulated hands in MuJoCo. The pot is never scripted: it moves
+      only because the simulated fingers move it.
+      <a href="#method">How the trials are made and checked ↓</a>
+    </p>
+
+    <div class="tldr">
+      <span class="tldr-k">TL;DR</span>
+      <p>One RGB video does not pin down a single 3D hand–object motion, so we do not trust one reconstruction.
       We turn the video into many candidate trajectories, run each with a dexterous hand in a physics simulator,
-      and keep only the ones that hold up.
-    </p>
-  </section>
-
-  <!-- ===================== ABSTRACT ===================== -->
-  <section id="abstract" class="wrap narrow section">
-    <h2>Abstract</h2>
-    <p>
-      Human videos of hand–object manipulation are an abundant record of dexterous skill, but turning a single
-      monocular RGB video into motion that a robot hand can execute remains an open problem. From one view, the
-      hand's depth along the camera ray, the moment and place of contact, and the object's pose under the hand are
-      all ambiguous. A pipeline that commits to one reconstruction carries these errors straight into the simulator,
-      where objects float, fall or pass through the fingers.
-    </p>
-    <p>
-      Our method does not commit to one reconstruction. Given a video and the object's mesh, we estimate
-      per-frame MANO hand poses and the object's 6D pose, and expand these noisy estimates into many candidate
-      hand–object trajectories. Each candidate is executed in MuJoCo by a dexterous retargeter, in which the object
-      is never scripted: it moves only if the simulated hand moves it. Physics then acts as the judge, keeping only
-      the trajectories in which the object is carried by the hand, nothing falls and nothing penetrates. The kept
-      trajectories agree with the video and are physically consistent by construction, which makes them candidates
-      for dexterous robot training data.
-    </p>
+      and keep the one that holds up and agrees with the video.</p>
+    </div>
   </section>
 
   <!-- ===================== METHOD ===================== -->
-  <section id="method" class="wrap section">
-    <div class="narrow">
-      <h2>Method</h2>
-      <p class="lead">
-        Perception from a single video is uncertain. Instead of fixing that uncertainty early, we carry it forward
-        as a set of candidates and let physics decide which ones are possible.
-      </p>
+  <section id="method" class="section sec-alt">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>How one trajectory is chosen</h2>
+        <p class="lead">
+          Perception from a single video is uncertain. Instead of fixing that uncertainty early, we carry it forward as
+          a set of candidates and let physics and the video decide. Every card below shows the real run on the video above.
+        </p>
+      </div>
+
+      <div class="deck" id="methodDeck">
+        <ol class="deck-tabs" role="tablist" aria-label="Six steps">
+          <li><button type="button" role="tab" id="dtab0" aria-controls="dcard0"><span class="n">1</span><span class="tl">Input</span><i class="bar"></i></button></li>
+          <li><button type="button" role="tab" id="dtab1" aria-controls="dcard1"><span class="n">2</span><span class="tl">Estimate</span><i class="bar"></i></button></li>
+          <li><button type="button" role="tab" id="dtab2" aria-controls="dcard2"><span class="n">3</span><span class="tl">Propose</span><i class="bar"></i></button></li>
+          <li><button type="button" role="tab" id="dtab3" aria-controls="dcard3"><span class="n">4</span><span class="tl">Simulate</span><i class="bar"></i></button></li>
+          <li><button type="button" role="tab" id="dtab4" aria-controls="dcard4"><span class="n">5</span><span class="tl">Check</span><i class="bar"></i></button></li>
+          <li><button type="button" role="tab" id="dtab5" aria-controls="dcard5"><span class="n">6</span><span class="tl">Keep</span><i class="bar"></i></button></li>
+        </ol>
+
+        <div class="deck-stack">
+          <article class="dcard" data-k="0" id="dcard0" role="tabpanel" aria-labelledby="dtab0">
+            <div class="dcard-vis"><canvas aria-label="The input video and the object's mesh"></canvas></div>
+            <div class="dcard-txt">
+              <p class="dcard-head"><span class="num">1</span><b>A video and a mesh</b></p>
+              <p>The input is one monocular RGB video of a person handling an object, and the object's 3D mesh.
+              No depth sensor and no motion capture.</p>
+              <ul class="legend">
+                <li><i class="sw sw-video"></i>input video</li>
+                <li><i class="sw sw-obj"></i>the object's mesh</li>
+              </ul>
+            </div>
+          </article>
+
+          <article class="dcard" data-k="1" id="dcard1" role="tabpanel" aria-labelledby="dtab1">
+            <div class="dcard-vis"><canvas aria-label="Hands and object pose estimated from the video, drawn over it from the camera"></canvas></div>
+            <div class="dcard-txt">
+              <p class="dcard-head"><span class="num">2</span><b>Estimate from pixels</b></p>
+              <p>From the video we estimate per-frame MANO hands and the object's 6D pose. From one view these are
+              uncertain: how far along the camera ray the hand is, when contact starts, and how the object sits under the fingers.</p>
+              <ul class="legend">
+                <li><i class="sw sw-est"></i>hands estimated from the video</li>
+                <li><i class="sw sw-obj"></i>object pose estimated from the video</li>
+              </ul>
+            </div>
+          </article>
+
+          <article class="dcard dcard-wide" data-k="2" id="dcard2" role="tabpanel" aria-labelledby="dtab2" data-dur="15">
+            <div class="dcard-vis"><canvas aria-label="One candidate at a time: the path it proposes for the pot, over the hands estimated from the video"></canvas><span class="vis-chip" data-role="propchip"></span></div>
+            <div class="dcard-txt">
+              <p class="dcard-head"><span class="num">3</span><b>Propose candidates</b></p>
+              <p class="dcard-sub">The video leaves four things open. Each candidate is one set of answers:</p>
+              <dl class="factors" data-role="factors">
+                <div class="fq" data-q="mode"><dt>Where is the pot at the start?</dt><dd><span>on the table</span><span>already in the hand</span></dd></div>
+                <div class="fq" data-q="var"><dt>In which pose?</dt><dd><span data-r="most stable on the table" data-h="grip fitted to the fingers">most stable on the table</span><span data-r="second most stable" data-h="same grip, turned 180°">second most stable</span></dd></div>
+                <div class="fq" data-q="tau"><dt>When does the hand take it?</dt><dd><span>0.5 s early</span><span>0.3 s early</span><span>as estimated</span><span>0.3 s late</span></dd></div>
+                <div class="fq" data-q="open"><dt>How does the hand let go?</dt><dd><span>as in the video</span><span>fingers open</span></dd></div>
+              </dl>
+              <p class="fx-total">2 × 2 × 4 × 2 = <b>32 candidates</b> for this video</p>
+            </div>
+          </article>
+
+          <article class="dcard" data-k="3" id="dcard3" role="tabpanel" aria-labelledby="dtab3" data-dur="17">
+            <div class="dcard-vis"><canvas aria-label="Candidates executed in physics, one after another, each drawn over the video from the camera"></canvas><span class="vis-chip" data-role="simchip"></span></div>
+            <div class="dcard-txt">
+              <p class="dcard-head"><span class="num">4</span><b>Try each one in physics</b></p>
+              <p>Every candidate is executed by our dexterous retargeter in MuJoCo. Here each trial is drawn over the
+              video, seen from the camera. The simulated hands follow the candidate; the pot is never scripted, so it
+              goes only where the fingers push or carry it. Where it ends up can differ from the real pot underneath,
+              and that is what the next step checks.</p>
+              <ul class="legend">
+                <li><i class="sw sw-video"></i>the input video, underneath</li>
+                <li><i class="sw sw-simhand"></i>simulated hands</li>
+                <li><i class="sw sw-trial"></i>the pot in physics, and the path it took</li>
+              </ul>
+            </div>
+          </article>
+
+          <article class="dcard dcard-check" data-k="4" id="dcard4" role="tabpanel" aria-labelledby="dtab4" data-dur="13">
+            <div class="dcard-vis vis-check">
+              <div class="chk-pair">
+                <figure><canvas class="chk-a" aria-hidden="true"></canvas><figcaption data-role="capA">Video</figcaption></figure>
+                <figure><canvas class="chk-b" aria-hidden="true"></canvas><figcaption data-role="capB">Candidate, in physics</figcaption></figure>
+              </div>
+              <div class="chk-board" aria-hidden="true">
+                <div class="grp" data-g="hand"><div class="sqs"></div><span class="gl">start in the hand</span></div>
+                <div class="grp" data-g="push"><div class="sqs"></div><span class="gl">push it early</span></div>
+                <div class="grp" data-g="ok"><div class="sqs"></div><span class="gl">ranked by match</span></div>
+              </div>
+            </div>
+            <div class="dcard-txt">
+              <p class="dcard-head"><span class="num">5</span><b>Check against the video</b></p>
+              <ol class="beats">
+                <li data-beat="0"><span class="bx bx-no">✕</span><span><b>16</b> candidates start with the pot already in the hand. In the video it starts on the table.</span></li>
+                <li data-beat="1"><span class="bx bx-no">✕</span><span><b>4</b> candidates push the pot before the hand reaches it, by <b data-role="pushcm">8.5</b> cm or more.</span></li>
+                <li data-beat="2"><span class="bx bx-ok">↕</span><span>The other <b>12</b> are ranked by how well their simulated pot, seen from the camera, covers the pot in the video.</span></li>
+              </ol>
+              <ul class="legend">
+                <li><i class="sw sw-mask"></i>the pot in the video</li>
+                <li><i class="sw sw-bad"></i>a rejected candidate</li>
+              </ul>
+            </div>
+          </article>
+
+          <article class="dcard dcard-keep" data-k="5" id="dcard5" role="tabpanel" aria-labelledby="dtab5">
+            <div class="dcard-vis"><canvas aria-label="The kept rollout in physics; inset: the same rollout drawn over the video from the camera"></canvas><span class="vis-chip vis-chip-in">the same rollout, over the video</span></div>
+            <div class="dcard-txt">
+              <p class="dcard-head"><span class="num">6</span><b>Keep the best</b></p>
+              <p>The best-ranked candidate is kept. It agrees with the video, and it has already been executed by a dexterous
+              hand in physics, so it can serve as robot demonstration data.</p>
+              <ul class="legend">
+                <li><i class="sw sw-kept"></i>the pot in the kept rollout, and its path</li>
+                <li><i class="sw sw-hand"></i>simulated hands</li>
+                <li><i class="sw sw-mask"></i>the pot in the video</li>
+              </ul>
+            </div>
+          </article>
+        </div>
+
+        <div class="deck-ui">
+          <button class="stage-btn icon" id="deckPlay" type="button" aria-label="Pause the steps">
+            <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="5.5" width="3.4" height="13" rx="1"/><rect x="13.6" y="5.5" width="3.4" height="13" rx="1"/></svg>
+            <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>
+          </button>
+          <button class="stage-btn icon" id="deckNext" type="button" aria-label="Next step">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5.5l7 6.5-7 6.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+        <video id="deckVideo" class="stage-video" muted playsinline loop preload="metadata" aria-hidden="true" tabindex="-1">
+          <source src="static/hero/hero_input.mp4" type="video/mp4">
+        </video>
+      </div>
+
+      <div class="ideas">
+        <div class="idea">
+          <span class="idea-n">01</span>
+          <h3>Don't commit to one reconstruction</h3>
+          <p>A single view leaves depth, contact timing and in-hand rotation ambiguous. We keep many hypotheses instead of picking one too early.</p>
+        </div>
+        <div class="idea">
+          <span class="idea-n">02</span>
+          <h3>Physics as the judge</h3>
+          <p>Physical consistency is checked, not assumed: the object is moved only through contact with the simulated hand.</p>
+        </div>
+        <div class="idea">
+          <span class="idea-n">03</span>
+          <h3>Robot-ready by construction</h3>
+          <p>What is kept has already been executed by a dexterous hand, so it can serve directly as robot demonstration data.</p>
+        </div>
+      </div>
     </div>
+  </section>
 
-    <ol class="pipeline" aria-label="Pipeline, five stages">
-
-      <!-- 1. Input -->
-      <li class="stage">
-        <div class="stage-head"><span class="num">1</span><h3>Input</h3><span class="tag">video + mesh</span></div>
-        <svg viewBox="0 0 240 180" role="img" aria-labelledby="s1t">
-          <title id="s1t">A monocular RGB video of a hand reaching for an object, plus the object's known mesh.</title>
-          <defs>
-            <clipPath id="clip-frame"><rect x="14" y="36" width="132" height="88" rx="7"/></clipPath>
-          </defs>
-          <rect x="30" y="20" width="132" height="88" rx="7" class="sv-card2"/>
-          <rect x="22" y="28" width="132" height="88" rx="7" class="sv-card1"/>
-          <g clip-path="url(#clip-frame)">
-            <rect x="14" y="36" width="132" height="88" fill="url(#g-wall)"/>
-            <path d="M14,96 L146,96 L146,124 L14,124Z" fill="url(#g-table)"/>
-            <ellipse cx="66" cy="108" rx="15" ry="3.2" class="sv-shadow" filter="url(#f-soft)"/>
-            <use href="#cube" x="55" y="81" width="22" height="25"/>
-            <!-- forearm and open hand reaching in from the right -->
-            <use href="#hand" class="use-skin" transform="translate(106 64) rotate(240) scale(.56)"/>
-          </g>
-          <rect x="14" y="36" width="132" height="88" rx="7" class="sv-frame-edge"/>
-          <line x1="14" y1="140" x2="146" y2="140" class="sv-track"/>
-          <line x1="14" y1="140" x2="70" y2="140" class="sv-track-done"/>
-          <circle cx="70" cy="140" r="3.6" class="sv-ink"/>
-          <text x="14" y="160" class="sv-label">RGB video</text>
-          <text x="172" y="88" class="sv-plus" text-anchor="middle">+</text>
-          <ellipse cx="208" cy="108" rx="17" ry="3.2" class="sv-shadow" filter="url(#f-soft)"/>
-          <use href="#cube-mesh" x="186" y="57" width="44" height="50"/>
-          <text x="208" y="134" class="sv-label" text-anchor="middle">object mesh</text>
-        </svg>
-        <p>A monocular RGB video of a person handling an object, and the object's known mesh.</p>
-      </li>
-
-      <!-- 2. Estimates -->
-      <li class="stage">
-        <div class="stage-head"><span class="num">2</span><h3>Estimate</h3><span class="tag">perception</span></div>
-        <svg viewBox="0 0 240 180" role="img" aria-labelledby="s2t">
-          <title id="s2t">Per-frame MANO hand and object 6D pose estimates; the object could sit anywhere along the camera ray and at several rotations.</title>
-          <!-- camera and its ray -->
-          <rect x="12" y="13" width="24" height="16" rx="3.5" class="sv-ink2"/>
-          <rect x="17" y="9" width="9" height="5" rx="1.5" class="sv-ink2"/>
-          <circle cx="24" cy="21" r="4.6" class="sv-lens"/>
-          <line x1="36" y1="27" x2="228" y2="172" class="sv-ray"/>
-          <!-- depth / rotation ambiguity -->
-          <use href="#cube" x="67" y="41" width="40" height="45" class="sv-ghost"/>
-          <use href="#cube" x="168" y="121" width="26" height="29" class="sv-ghost"/>
-          <use href="#cube" x="114" y="78" width="34" height="38.5" class="sv-ghost" transform="rotate(24 131 97)"/>
-          <!-- object and MANO hand estimates -->
-          <use href="#cube" x="114" y="78" width="34" height="38.5"/>
-          <use href="#hand" class="use-mano" transform="translate(157 54) rotate(205) scale(.82)"/>
-          <!-- object frame -->
-          <g class="sv-axes">
-            <line x1="131" y1="97" x2="150" y2="107.5" class="ax-x"/>
-            <line x1="131" y1="97" x2="112" y2="107.5" class="ax-y"/>
-            <line x1="131" y1="97" x2="131" y2="120" class="ax-z"/>
-            <circle cx="131" cy="97" r="2.4" class="sv-ink"/>
-          </g>
-          <text x="186" y="104" class="sv-label">MANO</text>
-          <text x="66" y="128" class="sv-label">6D pose</text>
-        </svg>
-        <p>Per-frame MANO hands and object 6D pose. Depth along the ray, contact timing and in-hand rotation stay uncertain.</p>
-      </li>
-
-      <!-- 3. Candidates -->
-      <li class="stage">
-        <div class="stage-head"><span class="num">3</span><h3>Propose</h3><span class="tag">candidates</span></div>
-        <svg viewBox="0 0 240 180" role="img" aria-labelledby="s3t">
-          <title id="s3t">The estimates are expanded into many candidate hand–object trajectories that differ in contact timing, depth and in-hand pose.</title>
-          <g class="sv-fan">
-            <path d="M24,92 C86,86 128,30 194,24" style="opacity:.38"/>
-            <path d="M24,92 C86,96 128,37 194,41" style="opacity:.5"/>
-            <path d="M24,92 C86,89 128,61 194,58" style="opacity:.62"/>
-            <path d="M24,92 C86,99 128,68 194,75" style="opacity:.75"/>
-            <path d="M24,92 C86,92 128,92 194,92" style="opacity:.9"/>
-            <path d="M24,92 C86,85 128,116 194,109" style="opacity:.75"/>
-            <path d="M24,92 C86,95 128,123 194,126" style="opacity:.62"/>
-            <path d="M24,92 C86,88 128,147 194,143" style="opacity:.5"/>
-            <path d="M24,92 C86,98 128,154 194,160" style="opacity:.38"/>
-          </g>
-          <g class="sv-onset">
-            <circle cx="94.8" cy="65.4" r="2.4"/><circle cx="115.5" cy="62.4" r="2.4"/><circle cx="104.3" cy="75.9" r="2.4"/>
-            <circle cx="123.5" cy="80" r="2.4"/><circle cx="107.5" cy="92" r="2.4"/><circle cx="120.3" cy="103.3" r="2.4"/>
-            <circle cx="99.6" cy="106.7" r="2.4"/><circle cx="126.7" cy="127.2" r="2.4"/><circle cx="110.7" cy="127.9" r="2.4"/>
-          </g>
-          <use href="#cube" x="200" y="15" width="15" height="17" transform="rotate(-24 207.5 23.5)"/>
-          <use href="#cube" x="200" y="32" width="15" height="17" transform="rotate(12 207.5 40.5)"/>
-          <use href="#cube" x="200" y="49" width="15" height="17" transform="rotate(-8 207.5 57.5)"/>
-          <use href="#cube" x="200" y="66" width="15" height="17" transform="rotate(20 207.5 74.5)"/>
-          <use href="#cube" x="200" y="83" width="15" height="17"/>
-          <use href="#cube" x="200" y="100" width="15" height="17" transform="rotate(-16 207.5 108.5)"/>
-          <use href="#cube" x="200" y="117" width="15" height="17" transform="rotate(26 207.5 125.5)"/>
-          <use href="#cube" x="200" y="134" width="15" height="17" transform="rotate(-30 207.5 142.5)"/>
-          <use href="#cube" x="200" y="151" width="15" height="17" transform="rotate(10 207.5 159.5)"/>
-          <circle cx="24" cy="92" r="5" class="sv-ink"/>
-          <text x="10" y="76" class="sv-label">estimate</text>
-          <circle cx="40" cy="166" r="2.4" class="sv-onset-key"/>
-          <text x="48" y="170" class="sv-label">contact onset</text>
-        </svg>
-        <p>Many candidate hand–object trajectories, varying contact timing, depth and the object's pose in the hand.</p>
-      </li>
-
-      <!-- 4. Simulate -->
-      <li class="stage">
-        <div class="stage-head"><span class="num">4</span><h3>Simulate</h3><span class="tag">MuJoCo</span></div>
-        <svg viewBox="0 0 240 180" role="img" aria-labelledby="s4t">
-          <title id="s4t">Each candidate is executed in MuJoCo by a multi-finger simulated hand; the object moves only through contact.</title>
-          <defs>
-            <clipPath id="clip-sim"><rect x="12" y="26" width="200" height="144" rx="10"/></clipPath>
-          </defs>
-          <rect x="28" y="10" width="200" height="144" rx="10" class="sv-card2"/>
-          <rect x="20" y="18" width="200" height="144" rx="10" class="sv-card1"/>
-          <g clip-path="url(#clip-sim)">
-            <rect x="12" y="26" width="200" height="144" fill="url(#g-sky)"/>
-            <rect x="0" y="128" width="240" height="42" fill="url(#p-checker)"/>
-            <rect x="0" y="128" width="240" height="42" fill="url(#g-floor-fade)"/>
-            <ellipse cx="112" cy="147" rx="26" ry="4.8" class="sv-shadow" filter="url(#f-soft)"/>
-            <!-- multi-finger simulated hand (MANO), grasping the object from above -->
-            <use href="#cube" x="93" y="82" width="38" height="43"/>
-            <use href="#hand" class="use-mano" transform="translate(121 66) rotate(200) scale(.66)"/>
-          </g>
-          <rect x="12" y="26" width="200" height="144" rx="10" class="sv-frame-edge"/>
-        </svg>
-        <p>Each candidate is executed, one rollout each, by our dexterous retargeter in MuJoCo. The object is never scripted; only the hand can move it.</p>
-      </li>
-
-      <!-- 5. Keep -->
-      <li class="stage stage-keep">
-        <div class="stage-head"><span class="num">5</span><h3>Keep</h3><span class="tag tag-accent">physics decides</span></div>
-        <svg viewBox="0 0 240 180" role="img" aria-labelledby="s5t">
-          <title id="s5t">Rollouts where the object is carried are kept; rollouts where the object falls or the hand penetrates it are rejected.</title>
-          <defs><clipPath id="clip-icon"><rect x="-4" y="-1" width="52" height="35" rx="6"/></clipPath></defs>
-
-          <!-- row 1: carried, kept -->
-          <rect x="6" y="6" width="228" height="38" rx="9" class="sv-row-keep"/>
-          <g clip-path="url(#clip-icon)" transform="translate(14 8)">
-            <use href="#cube" x="13" y="10" width="18" height="20.4"/>
-            <use href="#hand" class="use-mano" transform="translate(22 8) rotate(180) scale(0.34)"/>
-          </g>
-          <text x="64" y="23" class="sv-row-title">object carried</text>
-          <text x="64" y="37" class="sv-row-sub">kept</text>
-          <circle cx="214" cy="25" r="10" class="sv-ok"/>
-          <path d="M209,25 l3.6,3.6 l6.6,-7" class="sv-ok-mark"/>
-
-          <!-- row 2: falls, rejected -->
-          <rect x="6" y="50" width="228" height="38" rx="9" class="sv-row"/>
-          <g clip-path="url(#clip-icon)" transform="translate(14 52)" class="sv-dim">
-            <use href="#hand" class="use-mano" transform="translate(22 2) rotate(180) scale(0.27)"/>
-            <path d="M17,14 v4 M22,13 v5 M27,14 v4" class="sv-motion"/>
-            <use href="#cube" x="16" y="19" width="12" height="13.6"/>
-            <line x1="2" y1="33.5" x2="42" y2="33.5" class="sv-floorline"/>
-          </g>
-          <text x="64" y="67" class="sv-row-title">object falls</text>
-          <text x="64" y="81" class="sv-row-sub">rejected</text>
-          <circle cx="214" cy="69" r="10" class="sv-no"/>
-          <path d="M210,65 l8,8 M218,65 l-8,8" class="sv-no-mark"/>
-
-          <!-- row 3: penetration, rejected -->
-          <rect x="6" y="94" width="228" height="38" rx="9" class="sv-row"/>
-          <g clip-path="url(#clip-icon)" transform="translate(14 96)" class="sv-dim">
-            <use href="#cube" x="12" y="9" width="20" height="22.7"/>
-            <use href="#hand" class="use-mano" transform="translate(22 6) rotate(180) scale(0.36)"/>
-            <circle cx="21" cy="21" r="4.4" class="sv-hit"/>
-          </g>
-          <text x="64" y="111" class="sv-row-title">hand penetrates</text>
-          <text x="64" y="125" class="sv-row-sub">rejected</text>
-          <circle cx="214" cy="113" r="10" class="sv-no"/>
-          <path d="M210,109 l8,8 M218,109 l-8,8" class="sv-no-mark"/>
-
-          <!-- row 4: carried, kept -->
-          <rect x="6" y="138" width="228" height="38" rx="9" class="sv-row-keep"/>
-          <g clip-path="url(#clip-icon)" transform="translate(14 140)">
-            <use href="#cube" x="13" y="10" width="18" height="20.4" transform="rotate(-14 22 20)"/>
-            <use href="#hand" class="use-mano" transform="translate(22 8) rotate(180) scale(0.34)"/>
-          </g>
-          <text x="64" y="155" class="sv-row-title">object carried</text>
-          <text x="64" y="169" class="sv-row-sub">kept</text>
-          <circle cx="214" cy="157" r="10" class="sv-ok"/>
-          <path d="M209,157 l3.6,3.6 l6.6,-7" class="sv-ok-mark"/>
-        </svg>
-        <p>Only rollouts in which the hand carries the object, nothing falls and nothing penetrates are kept.</p>
-      </li>
-    </ol>
-
-    <p class="pipeline-out">
-      <span class="out-arrow" aria-hidden="true">→</span>
-      <span><b>Output:</b> hand–object trajectories that match the video and have already run on a dexterous hand in simulation.</span>
-    </p>
-
-    <div class="ideas">
-      <div class="idea">
-        <h3>Don't commit to one reconstruction</h3>
-        <p>A single view leaves depth, contact timing and in-hand rotation ambiguous. We keep many hypotheses instead of picking one too early.</p>
-      </div>
-      <div class="idea">
-        <h3>Physics as the judge</h3>
-        <p>Physical consistency is checked, not assumed: the object is moved only through contact with the simulated hand.</p>
-      </div>
-      <div class="idea">
-        <h3>Robot-ready by construction</h3>
-        <p>What is kept has already been executed by a dexterous hand, so it can serve directly as robot demonstration data.</p>
+  <!-- ===================== ABSTRACT ===================== -->
+  <section id="abstract" class="section">
+    <div class="wrap narrow">
+      <div class="sec-head"><h2>Abstract</h2></div>
+      <div class="prose">
+        <p>
+          Human videos of hand–object manipulation are an abundant record of dexterous skill, but turning a single
+          monocular RGB video into motion that a robot hand can execute remains an open problem. From one view, the
+          hand's depth along the camera ray, the moment and place of contact, and the object's pose under the hand are
+          all ambiguous. A pipeline that commits to one reconstruction carries these errors straight into the simulator,
+          where objects float, fall or pass through the fingers.
+        </p>
+        <p>
+          Our method does not commit to one reconstruction. Given a video and the object's mesh, we estimate
+          per-frame MANO hand poses and the object's 6D pose, and expand these noisy estimates into many candidate
+          hand–object trajectories. Each candidate is executed in MuJoCo by a dexterous retargeter, in which the object
+          is never scripted: it moves only if the simulated hand moves it. Physics then acts as the judge, keeping only
+          the trajectories in which the object is carried by the hand, nothing falls and nothing penetrates. The kept
+          trajectories agree with the video and are physically consistent by construction, which makes them candidates
+          for dexterous robot training data.
+        </p>
       </div>
     </div>
   </section>
 
   <!-- ===================== RESULTS ===================== -->
-  <section id="results" class="wrap section">
-    <div class="narrow">
-      <h2>Results</h2>
-      <p class="lead">
-        Each pair shows the input video next to the physics rollout of the kept trajectory, executed by a dexterous hand in MuJoCo.
-      </p>
-      <p class="notice">
-        Results are being finalized. Videos will be added here soon.
-      </p>
-    </div>
+  <section id="results" class="section sec-alt">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>Results</h2>
+        <p class="lead">Each pair shows the input video next to the physics rollout of the kept trajectory, executed by a dexterous hand in MuJoCo.</p>
+        <p class="notice">Results are being finalized. Videos will be added here soon.</p>
+      </div>
 
-    <h3 class="subhead">Video → physics</h3>
-    <div class="pairs">
-      <article class="pair">
-        <div class="pair-media">
-          <div class="media" style="--ar: 1 / 1" data-label="Input video" data-file="static/videos/r1_input.mp4" data-chip="Input">
-            <video autoplay muted loop playsinline preload="metadata"><source src="static/videos/r1_input.mp4" type="video/mp4"></video>
+      <h3 class="subhead">Video → physics</h3>
+      <div class="pairs">
+        <article class="pair">
+          <div class="pair-media">
+            <div class="media" style="--ar: 1 / 1" data-label="Input video" data-file="static/videos/r1_input.mp4" data-chip="Input">
+              <video autoplay muted loop playsinline preload="metadata"><source src="static/videos/r1_input.mp4" type="video/mp4"></video>
+            </div>
+            <div class="media" style="--ar: 1 / 1" data-label="Physics rollout" data-file="static/videos/r1_sim.mp4" data-chip="Simulation">
+              <video autoplay muted loop playsinline preload="metadata"><source src="static/videos/r1_sim.mp4" type="video/mp4"></video>
+            </div>
           </div>
-          <div class="media" style="--ar: 1 / 1" data-label="Physics rollout" data-file="static/videos/r1_sim.mp4" data-chip="Simulation">
-            <video autoplay muted loop playsinline preload="metadata"><source src="static/videos/r1_sim.mp4" type="video/mp4"></video>
+        </article>
+        <article class="pair">
+          <div class="pair-media">
+            <div class="media" style="--ar: 1 / 1" data-label="Input video" data-file="static/videos/r2_input.mp4" data-chip="Input">
+              <video autoplay muted loop playsinline preload="metadata"><source src="static/videos/r2_input.mp4" type="video/mp4"></video>
+            </div>
+            <div class="media" style="--ar: 1 / 1" data-label="Physics rollout" data-file="static/videos/r2_sim.mp4" data-chip="Simulation">
+              <video autoplay muted loop playsinline preload="metadata"><source src="static/videos/r2_sim.mp4" type="video/mp4"></video>
+            </div>
           </div>
-        </div>
-      </article>
+        </article>
+        <article class="pair">
+          <div class="pair-media">
+            <div class="media" style="--ar: 1 / 1" data-label="Input video" data-file="static/videos/r3_input.mp4" data-chip="Input">
+              <video autoplay muted loop playsinline preload="metadata"><source src="static/videos/r3_input.mp4" type="video/mp4"></video>
+            </div>
+            <div class="media" style="--ar: 1 / 1" data-label="Physics rollout" data-file="static/videos/r3_sim.mp4" data-chip="Simulation">
+              <video autoplay muted loop playsinline preload="metadata"><source src="static/videos/r3_sim.mp4" type="video/mp4"></video>
+            </div>
+          </div>
+        </article>
+        <article class="pair">
+          <div class="pair-media">
+            <div class="media" style="--ar: 1 / 1" data-label="Input video" data-file="static/videos/r4_input.mp4" data-chip="Input">
+              <video autoplay muted loop playsinline preload="metadata"><source src="static/videos/r4_input.mp4" type="video/mp4"></video>
+            </div>
+            <div class="media" style="--ar: 1 / 1" data-label="Physics rollout" data-file="static/videos/r4_sim.mp4" data-chip="Simulation">
+              <video autoplay muted loop playsinline preload="metadata"><source src="static/videos/r4_sim.mp4" type="video/mp4"></video>
+            </div>
+          </div>
+        </article>
+      </div>
 
-      <article class="pair">
-        <div class="pair-media">
-          <div class="media" style="--ar: 1 / 1" data-label="Input video" data-file="static/videos/r2_input.mp4" data-chip="Input">
-            <video autoplay muted loop playsinline preload="metadata"><source src="static/videos/r2_input.mp4" type="video/mp4"></video>
+      <h3 class="subhead">One video, many candidates</h3>
+      <p class="subhead-note">The same input executed under different candidate trajectories. Physics keeps the one that carries the object.</p>
+      <div class="cands">
+        <figure class="cand">
+          <div class="media" style="--ar: 1 / 1" data-label="Input video" data-file="static/videos/c_input.mp4" data-chip="Input">
+            <video autoplay muted loop playsinline preload="metadata"><source src="static/videos/c_input.mp4" type="video/mp4"></video>
           </div>
-          <div class="media" style="--ar: 1 / 1" data-label="Physics rollout" data-file="static/videos/r2_sim.mp4" data-chip="Simulation">
-            <video autoplay muted loop playsinline preload="metadata"><source src="static/videos/r2_sim.mp4" type="video/mp4"></video>
+          <figcaption>Input</figcaption>
+        </figure>
+        <figure class="cand cand-keep">
+          <div class="media" style="--ar: 1 / 1" data-label="Kept candidate" data-file="static/videos/c_kept.mp4">
+            <video autoplay muted loop playsinline preload="metadata"><source src="static/videos/c_kept.mp4" type="video/mp4"></video>
           </div>
-        </div>
-      </article>
-
-      <article class="pair">
-        <div class="pair-media">
-          <div class="media" style="--ar: 1 / 1" data-label="Input video" data-file="static/videos/r3_input.mp4" data-chip="Input">
-            <video autoplay muted loop playsinline preload="metadata"><source src="static/videos/r3_input.mp4" type="video/mp4"></video>
+          <figcaption><span class="mark mark-ok">✓</span> Carried · kept</figcaption>
+        </figure>
+        <figure class="cand">
+          <div class="media" style="--ar: 1 / 1" data-label="Rejected candidate" data-file="static/videos/c_falls.mp4">
+            <video autoplay muted loop playsinline preload="metadata"><source src="static/videos/c_falls.mp4" type="video/mp4"></video>
           </div>
-          <div class="media" style="--ar: 1 / 1" data-label="Physics rollout" data-file="static/videos/r3_sim.mp4" data-chip="Simulation">
-            <video autoplay muted loop playsinline preload="metadata"><source src="static/videos/r3_sim.mp4" type="video/mp4"></video>
+          <figcaption><span class="mark mark-no">✕</span> Object falls · rejected</figcaption>
+        </figure>
+        <figure class="cand">
+          <div class="media" style="--ar: 1 / 1" data-label="Rejected candidate" data-file="static/videos/c_penetrates.mp4">
+            <video autoplay muted loop playsinline preload="metadata"><source src="static/videos/c_penetrates.mp4" type="video/mp4"></video>
           </div>
-        </div>
-      </article>
-
-      <article class="pair">
-        <div class="pair-media">
-          <div class="media" style="--ar: 1 / 1" data-label="Input video" data-file="static/videos/r4_input.mp4" data-chip="Input">
-            <video autoplay muted loop playsinline preload="metadata"><source src="static/videos/r4_input.mp4" type="video/mp4"></video>
-          </div>
-          <div class="media" style="--ar: 1 / 1" data-label="Physics rollout" data-file="static/videos/r4_sim.mp4" data-chip="Simulation">
-            <video autoplay muted loop playsinline preload="metadata"><source src="static/videos/r4_sim.mp4" type="video/mp4"></video>
-          </div>
-        </div>
-      </article>
-    </div>
-
-    <h3 class="subhead">One video, many candidates</h3>
-    <p class="subhead-note">The same input executed under different candidate trajectories. Physics keeps the one that carries the object.</p>
-    <div class="cands">
-      <figure class="cand">
-        <div class="media" style="--ar: 1 / 1" data-label="Input video" data-file="static/videos/c_input.mp4" data-chip="Input">
-          <video autoplay muted loop playsinline preload="metadata"><source src="static/videos/c_input.mp4" type="video/mp4"></video>
-        </div>
-        <figcaption>Input</figcaption>
-      </figure>
-      <figure class="cand cand-keep">
-        <div class="media" style="--ar: 1 / 1" data-label="Kept candidate" data-file="static/videos/c_kept.mp4">
-          <video autoplay muted loop playsinline preload="metadata"><source src="static/videos/c_kept.mp4" type="video/mp4"></video>
-        </div>
-        <figcaption><span class="mark mark-ok">✓</span> Carried · kept</figcaption>
-      </figure>
-      <figure class="cand">
-        <div class="media" style="--ar: 1 / 1" data-label="Rejected candidate" data-file="static/videos/c_falls.mp4">
-          <video autoplay muted loop playsinline preload="metadata"><source src="static/videos/c_falls.mp4" type="video/mp4"></video>
-        </div>
-        <figcaption><span class="mark mark-no">✕</span> Object falls · rejected</figcaption>
-      </figure>
-      <figure class="cand">
-        <div class="media" style="--ar: 1 / 1" data-label="Rejected candidate" data-file="static/videos/c_penetrates.mp4">
-          <video autoplay muted loop playsinline preload="metadata"><source src="static/videos/c_penetrates.mp4" type="video/mp4"></video>
-        </div>
-        <figcaption><span class="mark mark-no">✕</span> Penetration · rejected</figcaption>
-      </figure>
+          <figcaption><span class="mark mark-no">✕</span> Penetration · rejected</figcaption>
+        </figure>
+      </div>
     </div>
   </section>
 
   <!-- ===================== BIBTEX ===================== -->
   <!-- Hidden until the arXiv version exists: remove "hidden", fill journal and year, and add the nav link back. -->
-  <section id="bibtex" class="wrap narrow section" hidden>
-    <h2>BibTeX</h2>
-    <div class="bib ph" data-ph="venue + year">
-      <button class="copy" type="button" aria-label="Copy BibTeX">Copy</button>
+  <section id="bibtex" class="section" hidden>
+    <div class="wrap narrow">
+      <div class="sec-head"><h2>BibTeX</h2></div>
+      <div class="bib ph" data-ph="venue + year">
+        <button class="copy" type="button" aria-label="Copy BibTeX">Copy</button>
 <pre><code>@article{belen_pixels_dexterity,
   title   = {From Pixels to Physically Consistent Dexterity},
-  author  = {Belen, S. T. and Kundurac{\i}o{\u{g}}lu, E. and {\"O}{\u{g}}{\"u}z, {\"O}.},
+  author  = {Belen, S{\"u}leyman Talha and Kundurac{\i}o{\u{g}}lu, Ece and {\"O}{\u{g}}{\"u}z, {\"O}zg{\"u}r S.},
   journal = {arXiv preprint arXiv:XXXX.XXXXX},
   year    = {20XX}
 }</code></pre>
+      </div>
     </div>
   </section>
 </main>
 
 <footer class="footer">
-  <div class="wrap">
-    <p>From Pixels to Physically Consistent Dexterity · project page</p>
+  <div class="wrap footer-inner">
+    <img src="static/img/bilkent.svg" alt="" width="28" height="28">
+    <p>From Pixels to Physically Consistent Dexterity · Bilkent University</p>
   </div>
 </footer>
 
 <div class="toast" role="status" aria-live="polite"></div>
 <script src="static/js/main.js" defer></script>
+<script src="static/vendor/three.min.js" defer></script>
+<script src="static/js/p2d3d.js" defer></script>
+<script src="static/js/hero3d.js" defer></script>
+<script src="static/js/method3d.js" defer></script>
 </body>
 </html>
