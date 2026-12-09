@@ -2,11 +2,11 @@
    The front card plays; when its time is up it sinks to the bottom of the stack and the next one rises.
      1 Input     the video and the object's mesh
      2 Estimate  hands and object pose estimated from the video, drawn over it from the camera
-     3 Propose   one candidate at a time: the pot's path it proposes; the four open questions it answers
-                 (where the pot starts x its pose x when the hand takes it x how the hand lets go = 2 x 2 x 4 x 2 = 32)
-     4 Simulate  candidates executed in physics: proposed path (dashed) vs what physics did (solid)
-     5 Check     video vs candidate, side by side: rejected because of the start (in hand), rejected because the pot is
-                 pushed before the grasp, the rest ranked by how well the simulated pot covers the pot in the video
+     3 Propose   one hypothesis at a time: the object's path it proposes; the two open questions it answers
+                 (where the object starts: 5 starts x when the hand takes it: 4 grasp shifts = 20)
+     4 Simulate  three hypotheses executed in physics, drawn over the video: carried, pushed away, dropped
+     5 Check     video vs hypothesis, side by side: ruled out because of the start (in hand), ruled out because the object
+                 moves before the grasp, the rest scored by gain over an object that never moves
      6 Keep      the kept rollout, and the same rollout drawn over the video from the camera
    One shared off-screen WebGL renderer draws the front card. Needs three.js r128 and p2d3d.js. */
 (function () {
@@ -208,7 +208,7 @@
       var side = rw * g.d, x = (g.W - side) / 2, y = (top + (g.h - 20 - top - rw) / 2) * g.d;
       ctx.save(); roundClip(ctx, x, y, side, side, 16 * g.d); ctx.clip();
       if (s.crop) {
-        /* render the whole camera view larger and show only the part where the hands and the pot are */
+        /* render the whole camera view larger and show only the part where the hands and the object are */
         var cs = s.crop, rs = Math.min(Math.floor(2048 / g.d), Math.round(rw / cs.s));
         var big = renderTo(s.scene, s.cam, rs, rs), q = big.width;
         ctx.drawImage(big, cs.x * q, cs.y * q, cs.s * q, cs.s * q, x, y, side, side);
@@ -222,22 +222,30 @@
     scenes.forEach(function (s, k) { if (k !== front && s.tick && s.canvas) { s.tick(s.still || 0, true); draw(s); } });
   }
 
-  /* candidate k -> its answers to the four open questions (the system's grid: mode x variant x timing x release) */
+  /* hypothesis k -> its answers to the two open questions (5 starts x 4 grasp shifts) */
   var TAU = [-16, -8, 0, 8];
+  var STARTS = ["rest", "nearer", "farther", "held", "held180"];
+  var START_TXT = ["on the table", "on the table, 2–4 cm nearer", "on the table, 2–4 cm farther", "in the hand, fitted grip", "in the hand, grip turned 180°"];
+  function startTexts() {
+    var T2 = START_TXT.slice();
+    ["nearer", "farther"].forEach(function (key) {
+      var i = STARTS.indexOf(key), m = null;
+      D.cinfo.forEach(function (ci) { if (ci.start === key && m === null) m = ci.mode; });
+      if (m === "H") T2[i] = "in the hand, 2–4 cm " + key;
+    });
+    return T2;
+  }
   function spec(k) {
     var ci = D.cinfo[k];
-    var sp = { mode: ci.mode === "H" ? 1 : 0, var: (k >> 3) & 1, tau: TAU.indexOf(ci.tau), open: ci.open ? 1 : 0 };
-    if (sp.tau < 0) sp.tau = (k >> 1) & 3;
-    return sp;
+    return { start: Math.max(0, STARTS.indexOf(ci.start)), tau: Math.max(0, TAU.indexOf(ci.tau)) };
   }
-  function specText(k) {
-    var sp = spec(k);
-    var a = sp.mode ? "starts in the hand" : "starts on the table";
-    var b = sp.mode ? (sp.var ? "grip turned 180°" : "grip fitted to the fingers") : (sp.var ? "second most stable pose" : "most stable pose");
-    var c = ["grasp 0.5 s early", "grasp 0.3 s early", "grasp as estimated", "grasp 0.3 s late"][sp.tau];
-    var d = sp.open ? "fingers open at release" : "release as in the video";
-    return a + " · " + b + " · " + c + " · " + d;
-  }
+  function tauText(t) { return t === 0 ? "grasp as estimated" : "grasp " + Math.abs(t) + " frames " + (t < 0 ? "early" : "late"); }
+  function specText(k) { var sp = spec(k); return "starts " + startTexts()[sp.start] + " · " + tauText(TAU[sp.tau]); }
+  /* the object's short name for the text, set on the teaser stage (data-noun) */
+  function noun() { var e = document.getElementById("pair3d"); return (e && e.getAttribute("data-noun")) || "object"; }
+  function byTag(tag, fb) { for (var i = 0; i < D.nc; i++) if (D.cinfo[i].tag === tag) return i; return fb; }
+  /* what each shown rollout did in physics (seen in its render; "carried" is the paper's criterion) */
+  var OUTCOME = { H2D1: "carried", B2c2: "tips over", B2c30: "held up, tilted" };
 
   function build(data) {
     D = data;
@@ -339,11 +347,12 @@
     return s;
   }
 
-  /* 3 Propose: one candidate at a time (each differs from the previous one in one answer); the pot follows the path
-     that candidate proposes, over the hands estimated from the video; its start pose stays as a faint copy */
+  /* 3 Propose: one hypothesis at a time (each differs from the previous one in one answer); the object follows the path
+     that hypothesis proposes, over the hands estimated from the video; its start pose stays as a faint copy */
   function propose(S, AZ, EL) {
     var s = base(cards[2], S);
-    var SEQ = [D.chosen, 0, 8, 24].filter(function (k) { return k < D.nc; });
+    var SEQ = [D.chosen, byTag("B2c0", 0), byTag("H2D4", 16), byTag("B2c16", 4), byTag("B2c24", 8), byTag("B2c28", 10)]
+      .filter(function (k, i, a) { return k < D.nc && a.indexOf(k) === i; });
     var hands = [P.handMesh(D, 0, mat.estFaint), P.handMesh(D, 1, mat.estFaint)];
     hands.forEach(function (m) { s.root.add(m); });
     var obj = new T.Mesh(P.objGeom(D, "hero"), mat.obj); obj.castShadow = true; s.root.add(obj);
@@ -351,16 +360,17 @@
     var tubes = SEQ.map(function (k) { var tb = P.pathTube(D, "cprop", k, 0.0022, mat.ink); tb.visible = false; s.root.add(tb); return tb; });
     var chip = cards[2].querySelector('[data-role="propchip"]');
     var fq = Array.prototype.slice.call(cards[2].querySelectorAll(".fq"));
-    var PER = 14 / SEQ.length, lastI = -1;
+    var st2 = startTexts();
+    fq.forEach(function (q) { if (q.getAttribute("data-q") === "start") q.querySelectorAll("dd span").forEach(function (sn, j) { if (st2[j]) sn.textContent = st2[j]; }); });
+    var PER = (DUR[2] - 1) / SEQ.length, lastI = -1;
     function mark(i) {
       var k = SEQ[i], sp = spec(k), pv = i > 0 ? spec(SEQ[i - 1]) : null;
       fq.forEach(function (q) {
         var key = q.getAttribute("data-q"), spans = q.querySelectorAll("dd span");
-        if (key === "var") spans.forEach(function (sn) { sn.textContent = sn.getAttribute(sp.mode ? "data-h" : "data-r"); });
         spans.forEach(function (sn, j) { sn.classList.toggle("on", j === sp[key]); });
         q.classList.toggle("changed", !!pv && pv[key] !== sp[key]);
       });
-      if (chip) chip.innerHTML = "<b>Candidate " + (k + 1) + " of " + D.nc + "</b>: the pot's path it proposes";
+      if (chip) chip.innerHTML = "<b>Hypothesis " + (k + 1) + " of " + D.nc + "</b>: the " + noun() + "'s path it proposes";
     }
     s.tick = function (t, isStill) {
       var i = Math.min(SEQ.length - 1, Math.floor(t / PER)), k = SEQ[i];
@@ -372,21 +382,21 @@
       start.visible = f > 6;
       tubes.forEach(function (tb, j) { tb.visible = j === i; });
       P.revealTube(tubes[i], (f + 1) / D.n);
-      aim(s, AZ + 0.2 * Math.sin(t * 0.2), EL, 0.95);
+      aim(s, AZ + 0.2 * Math.sin(t * 0.2), EL, 0.8);
     };
     s.enter = function () { lastI = -1; };
     s.still = 2.0;
     return s;
   }
 
-  /* 4 Simulate: candidates executed in physics, one after another, each drawn over the video from that candidate's
-     camera: the simulated hands, and the pot where physics put it (it is never scripted), with the path it took.
-     Each trial plays the video once from the start, so the overlay and the video show the same frame. */
+  /* 4 Simulate: hypotheses executed in physics, one after another, each drawn over the video from that hypothesis's
+     camera: the simulated hands, and the object where physics put it (it is never scripted), with the path it took.
+     Each rollout plays the video once from the start, so the overlay and the video show the same frame. */
   function simulate() {
     var s = base(cards[3]);
     s.square = true;
     s.scene.background = videoTex();
-    var SEQ = [0, 12, 16].filter(function (k) { return k < D.nc; });
+    var SEQ = [byTag("B2c30", 11), byTag("B2c2", 1), D.chosen].filter(function (k, i, a) { return k < D.nc && a.indexOf(k) === i; });
     var hands = [P.lowHandMesh(D, 0, mat.ovHand), P.lowHandMesh(D, 1, mat.ovHand)];
     hands.forEach(function (m) { m.castShadow = false; s.root.add(m); });
     var obj = new T.Mesh(P.objGeom(D, "hero"), mat.ovTrial); s.root.add(obj);
@@ -394,7 +404,7 @@
     var chip = cards[3].querySelector('[data-role="simchip"]'), lastI = -1;
     var PER = DUR[3] / SEQ.length;
     s.cam.fov = P.vfov(D);
-    /* a fixed crop around where the pot is seen in the video over the whole clip (union of its mask outlines) */
+    /* a fixed crop around where the object is seen in the video over the whole clip (union of its mask outlines) */
     var M = D.maskSize[1], U = [M, M, 0, 0];
     (D.outline || []).forEach(function (polys) {
       (polys || []).forEach(function (pl) {
@@ -403,8 +413,8 @@
     });
     if (U[2] > U[0]) {
       var cw = Math.min(M, Math.max(0.55 * M, 1.2 * Math.max(U[2] - U[0], U[3] - U[1])));
-      var cx = Math.max(0, Math.min(M - cw, (U[0] + U[2]) / 2 - cw / 2)), cy = Math.max(0, Math.min(M - cw, (U[1] + U[3]) / 2 - cw / 2));
-      s.crop = { x: cx / M, y: cy / M, s: cw / M };
+      var cc = P.clampCrop(D, Math.max(0, Math.min(M - cw, (U[0] + U[2]) / 2 - cw / 2)), Math.max(0, Math.min(M - cw, (U[1] + U[3]) / 2 - cw / 2)), cw);
+      s.crop = { x: cc.x / M, y: cc.y / M, s: cc.s / M };
     }
     s.padTop = function (g) { return chip && chip.offsetHeight ? chip.offsetTop + chip.offsetHeight + 10 : 20; };
     function startTrial() {
@@ -423,7 +433,8 @@
       var i = Math.min(SEQ.length - 1, Math.floor(t / PER)), k = SEQ[i];
       if (i !== lastI && !isStill) {
         lastI = i; startTrial();
-        if (chip) chip.innerHTML = "<b>Trial: candidate " + (k + 1) + " of " + D.nc + "</b><br>" + specText(k);
+        var out = OUTCOME[D.cinfo[k].tag];
+        if (chip) chip.innerHTML = "<b>Hypothesis " + (k + 1) + " of " + D.nc + (out ? " · in physics: " + out : "") + "</b><br>" + specText(k);
       }
       var f = frameAt(t - i * PER);
       for (var h = 0; h < 2; h++) P.setLowHand(hands[h], D, k, f, h);
@@ -440,7 +451,7 @@
     return s;
   }
 
-  /* 5 Check: video vs candidate at the moment that decides, then the verdict for every candidate */
+  /* 5 Check: video vs hypothesis at the moment that decides, then the verdict for every hypothesis */
   function check() {
     var card = cards[4];
     var cA = card.querySelector(".chk-a"), cB = card.querySelector(".chk-b");
@@ -448,11 +459,28 @@
     var beats = Array.prototype.slice.call(card.querySelectorAll(".beats li"));
     var grpEl = {};
     Array.prototype.slice.call(card.querySelectorAll(".grp")).forEach(function (g) { grpEl[g.getAttribute("data-g")] = g; });
+    /* When the start rule fires (the fingertips start far from a resting object), the groups are: ruled out for starting in
+       the hand, ruled out for moving the object early, and scored. When it does not fire, nothing is ruled out and the
+       groups are the starts: in the hand (hand) and on the table (ok), all scored. */
+    var noRule = !(D.C && D.C.rest_only);
     var G = { hand: [], push: [], ok: [] };
-    D.cinfo.forEach(function (ci, k) { G[ci.allowed ? "ok" : (ci.mode === "H" ? "hand" : "push")].push(k); });
-    G.ok.sort(function (a, b) { return D.cinfo[b].score - D.cinfo[a].score; });
-    var smin = Math.min.apply(null, G.ok.map(function (k) { return D.cinfo[k].score; }));
-    var smax = Math.max.apply(null, G.ok.map(function (k) { return D.cinfo[k].score; }));
+    D.cinfo.forEach(function (ci, k) { G[noRule ? (ci.mode === "H" ? "hand" : "ok") : (ci.allowed ? "ok" : (ci.mode === "H" ? "hand" : "push"))].push(k); });
+    function byScore(a, b) { return D.cinfo[b].score - D.cinfo[a].score; }
+    G.ok.sort(byScore);
+    if (noRule) G.hand.sort(byScore);
+    var scored = noRule ? G.hand.concat(G.ok) : G.ok;
+    var smin = Math.min.apply(null, scored.map(function (k) { return D.cinfo[k].score; }));
+    var smax = Math.max.apply(null, scored.map(function (k) { return D.cinfo[k].score; }));
+    if (noRule) {
+      card.classList.add("no-rule");
+      if (grpEl.push) grpEl.push.hidden = true;
+      var gl = function (g, t) { var e = grpEl[g] && grpEl[g].querySelector(".gl"); if (e) e.textContent = t; };
+      gl("hand", "start in the hand"); gl("ok", "start on the table");
+      var fill = function (role, v) { var e = card.querySelector('[data-role="' + role + '"]'); if (e) e.textContent = v; };
+      var g2 = function (k) { return D.cinfo[k].score.toFixed(2).replace("-", "\u2212"); };
+      if (G.hand.length) { fill("handmax", g2(G.hand[0])); fill("handmin", g2(G.hand[G.hand.length - 1])); }
+      if (G.ok.length) { fill("okmax", g2(G.ok[0])); fill("okmin", g2(G.ok[G.ok.length - 1])); }
+    }
     var sq = {};
     Object.keys(G).forEach(function (g) {
       var box = grpEl[g] && grpEl[g].querySelector(".sqs");
@@ -462,18 +490,24 @@
         return e;
       });
     });
+    Object.keys(G).forEach(function (g) { if (grpEl[g] && G[g].length) grpEl[g].style.flex = G[g].length + " 1 0"; });
     var pcm = card.querySelector('[data-role="pushcm"]');
     if (pcm && G.push.length) pcm.textContent = Math.min.apply(null, G.push.map(function (k) { return D.cinfo[k].pre_cm; })).toFixed(1);
+    [["nhand", G.hand], ["npush", G.push], ["nok", G.ok]].forEach(function (p) {
+      var e = card.querySelector('[data-role="' + p[0] + '"]'); if (e) e.textContent = String(p[1].length);
+    });
 
     /* the decisive frames, from the system's own per-frame agreement with the video's object mask (cF, -1 = no mask):
-       before the pot leaves the table (kept rollout), the frame where the kept candidate agrees and this one disagrees
+       before the object leaves the table (kept rollout), the frame where the kept candidate agrees and this one disagrees
        most; for the kept one, its best frame after the lift */
-    var cH = G.hand[0], cP = G.push[0], cK = D.chosen, F = D.cF, n = D.n;
+    /* without the rule: the lowest-gain hypothesis of each start group (never the kept one) against the kept one */
+    function lowest(a) { var b = a.filter(function (k) { return k !== D.chosen; }); return b.length ? b[b.length - 1] : a[0]; }
+    var cH = noRule ? lowest(G.hand) : G.hand[0], cP = noRule ? lowest(G.ok) : G.push[0], cK = D.chosen, F = D.cF, n = D.n;
     var lift = n - 1;
     for (var f0 = 0; f0 < n; f0++) if (D.obj[f0 * 7 + 2] > D.obj[2] + 0.005) { lift = f0; break; }
-    function worst(c) {
-      var best = -2, at = Math.min(lift, n - 1);
-      for (var f = 0; f < lift; f++) {
+    function worst(c, upTo) {
+      var end = upTo || lift, best = -2, at = Math.min(end, n - 1);
+      for (var f = 0; f < end; f++) {
         var a = F[cK * n + f], b = F[c * n + f];
         if (a >= 0 && b >= 0 && a - b > best) { best = a - b; at = f; }
       }
@@ -481,16 +515,25 @@
     }
     var fS = lift, bs = -1;
     for (var f1 = lift; f1 < n; f1++) if (F[cK * n + f1] > bs) { bs = F[cK * n + f1]; fS = f1; }
-    var BEATS = [
-      { c: cH, f: worst(cH), A: "<b>Video</b>: the pot is still on the table",
-        B: "<b>Candidate " + (cH + 1) + "</b>: the pot is already in the hand <span class=\"no\">✕</span>", bad: true },
-      { c: cP, f: worst(cP), A: "<b>Video</b>: the pot is still on the table",
-        B: "<b>Candidate " + (cP + 1) + "</b>: the pot was pushed away before the grasp <span class=\"no\">✕</span>", bad: true },
-      { c: cK, f: fS, A: "<b>Video</b>: the pot, outlined",
-        B: "<b>Best of the " + G.ok.length + "</b>: its pot covers the outline <span class=\"ok\">✓</span>", bad: false }
+    var NOUN = noun();
+    function gtx(k) { return "gain " + D.cinfo[k].score.toFixed(2).replace("-", "\u2212"); }
+    var BEATS = noRule ? [
+      { c: cH, f: worst(cH, n), A: "<b>Video</b>: the " + NOUN + ", outlined",
+        B: "<b>Hypothesis " + (cH + 1) + "</b>, starts in the hand: " + gtx(cH), bad: false },
+      { c: cP, f: worst(cP, n), A: "<b>Video</b>: the " + NOUN + ", outlined",
+        B: "<b>Hypothesis " + (cP + 1) + "</b>, starts on the table: " + gtx(cP), bad: false },
+      { c: cK, f: fS, A: "<b>Video</b>: the " + NOUN + ", outlined",
+        B: "<b>Highest gain of the " + D.nc + "</b>: " + gtx(cK) + " <span class=\"ok\">✓</span>", bad: false, kept: true }
+    ] : [
+      { c: cH, f: worst(cH), A: "<b>Video</b>: the " + NOUN + " is still on the table",
+        B: "<b>Hypothesis " + (cH + 1) + "</b>: the " + NOUN + " is already in the hand <span class=\"no\">✕</span>", bad: true },
+      { c: cP, f: worst(cP), A: "<b>Video</b>: the " + NOUN + " is still on the table",
+        B: "<b>Hypothesis " + (cP + 1) + "</b>: the " + NOUN + " moved before the grasp <span class=\"no\">✕</span>", bad: true },
+      { c: cK, f: fS, A: "<b>Video</b>: the " + NOUN + ", outlined",
+        B: "<b>Highest gain of the " + G.ok.length + "</b>: its " + NOUN + " covers the outline <span class=\"ok\">✓</span>", bad: false, kept: true }
     ];
 
-    /* overlay scene: the candidate's pot and simulated hands, seen from the candidate's camera */
+    /* overlay scene: the candidate's object and simulated hands, seen from the candidate's camera */
     var sc = new T.Scene(), rt = new T.Group(); rt.rotation.x = -Math.PI / 2; sc.add(rt);
     var L2 = P.lights(sc);
     var hands = [P.lowHandMesh(D, 0, mat.ovHand), P.lowHandMesh(D, 1, mat.ovHand)];
@@ -506,10 +549,10 @@
       var B = BEATS[i];
       if (capA) capA.innerHTML = B.A;
       if (capB) capB.innerHTML = B.B;
-      /* the candidate, seen from its camera; and a square crop around the pot in the video and the candidate's pot */
+      /* the candidate, seen from its camera; and a square crop around the object in the video and the candidate's object */
       for (var h = 0; h < 2; h++) P.setLowHand(hands[h], D, B.c, B.f, h);
       P.setPose(obj, D.cobj, P.at(D, "cobj", B.c, B.f));
-      obj.material = B.bad ? mat.ovBad : mat.ovKept;
+      obj.material = B.bad ? mat.ovBad : (B.kept ? mat.ovKept : mat.ovTrial);
       rt.updateMatrixWorld(true);
       P.camWorld(D, "ccam", B.c, B.f, rt, cam);
       cam.aspect = 1; cam.updateProjectionMatrix();
@@ -519,15 +562,15 @@
         for (var i = 0; i < pl.length; i += 2) { box[0] = Math.min(box[0], pl[i]); box[1] = Math.min(box[1], pl[i + 1]); box[2] = Math.max(box[2], pl[i]); box[3] = Math.max(box[3], pl[i + 1]); }
       });
       var pc = obj.getWorldPosition(new T.Vector3()).project(cam);
-      var px = (pc.x + 1) / 2 * M, py = (1 - pc.y) / 2 * M, rr = 0.09 * M;
+      var px = (pc.x + 1) / 2 * M, py = (1 - pc.y) / 2 * M, rr = 0.045 * M;
       if (pc.z < 1 && px > -rr && px < M + rr && py > -rr && py < M + rr) {
         box[0] = Math.min(box[0], px - rr); box[1] = Math.min(box[1], py - rr); box[2] = Math.max(box[2], px + rr); box[3] = Math.max(box[3], py + rr);
       }
       var crop = { x: 0, y: 0, s: M };
       if (box[2] > box[0]) {
-        var s = Math.min(M, Math.max(0.42 * M, 1.45 * Math.max(box[2] - box[0], box[3] - box[1])));
+        var s = Math.min(M, Math.max(0.26 * M, 2.1 * Math.max(box[2] - box[0], box[3] - box[1])));
         var cx = (box[0] + box[2]) / 2, cy = (box[1] + box[3]) / 2;
-        crop = { x: Math.max(0, Math.min(M - s, cx - s / 2)), y: Math.max(0, Math.min(M - s, cy - s / 2)), s: s };
+        crop = P.clampCrop(D, Math.max(0, Math.min(M - s, cx - s / 2)), Math.max(0, Math.min(M - s, cy - s / 2)), s);
       }
       var full = null;
       [cA, cB].forEach(function (cv, j) {
@@ -554,6 +597,21 @@
       var i = Math.min(2, Math.floor(t / PER)), local = t - i * PER;
       if (i !== curBeat) { curBeat = i; paint(i); }
       beats.forEach(function (li, j) { li.classList.toggle("on", j === i); li.classList.toggle("past", j < i); });
+      if (noRule) {
+        /* beat 0: the starts in the hand, beat 1: the starts on the table, beat 2: the kept one */
+        ["hand", "ok"].forEach(function (g, j) {
+          var done = j < i || (j === i && local > 1.4), hit = j === i && !done;
+          if (grpEl[g]) grpEl[g].classList.toggle("done", done);
+          sq[g].forEach(function (e, n) {
+            var k = G[g][n];
+            e.classList.toggle("hit", hit);
+            e.classList.toggle("ok", done);
+            e.classList.toggle("kept", i === 2 && k === D.chosen && local > 0.6);
+            e.style.setProperty("--h", ((D.cinfo[k].score - smin) / Math.max(1e-6, smax - smin)).toFixed(3));
+          });
+        });
+        return;
+      }
       ["hand", "push", "ok"].forEach(function (g, j) {
         var done = j < i || (j === i && local > 1.4), hit = j === i && !done;
         if (grpEl[g]) grpEl[g].classList.toggle("done", done);
@@ -615,6 +673,17 @@
     rt.add(ih[0], ih[1], io);
     var icam = new T.PerspectiveCamera(P.vfov(D), 1, 0.01, 30);
     var curF = 0;
+    /* the inset is cropped around where the object is seen over the whole clip (as the Simulate card) */
+    var M = D.maskSize[1], U = [M, M, 0, 0], icrop = { x: 0, y: 0, s: M };
+    (D.outline || []).forEach(function (polys) {
+      (polys || []).forEach(function (pl) {
+        for (var q = 0; q < pl.length; q += 2) { U[0] = Math.min(U[0], pl[q]); U[1] = Math.min(U[1], pl[q + 1]); U[2] = Math.max(U[2], pl[q]); U[3] = Math.max(U[3], pl[q + 1]); }
+      });
+    });
+    if (U[2] > U[0]) {
+      var cw = Math.min(M, Math.max(0.6 * M, 1.3 * Math.max(U[2] - U[0], U[3] - U[1])));
+      icrop = P.clampCrop(D, Math.max(0, Math.min(M - cw, (U[0] + U[2]) / 2 - cw / 2)), Math.max(0, Math.min(M - cw, (U[1] + U[3]) / 2 - cw / 2)), cw);
+    }
     s.tick = function (t) {
       var f = vidFrame(t); curF = f;
       for (var h = 0; h < 2; h++) P.setHand(hands[h], D, "hands", f, h);
@@ -629,17 +698,21 @@
       sc.background = videoTex();
       rt.updateMatrixWorld(true);
       P.camWorld(D, "cam", 0, curF, rt, icam);
-      icam.aspect = 1; icam.updateProjectionMatrix();
+      icam.aspect = 1;
+      var full = side * M / icrop.s;
+      icam.setViewOffset(full, full, icrop.x / M * full, icrop.y / M * full, side, side);
+      icam.updateProjectionMatrix();
       L2.aim(io.getWorldPosition(new T.Vector3()), icam.position.clone());
       var img = renderTo(sc, icam, side, side);
-      var X = x * g.d, Y = y * g.d, Sd = side * g.d;
+      var X = x * g.d, Y = y * g.d, Sd = side * g.d, kk = Sd / icrop.s;
       ctx.save();
       ctx.shadowColor = "rgba(10,20,45,.28)"; ctx.shadowBlur = 18 * g.d; ctx.shadowOffsetY = 6 * g.d;
       roundClip(ctx, X, Y, Sd, Sd, 12 * g.d); ctx.fillStyle = "#0b0f18"; ctx.fill();
       ctx.restore();
       ctx.save(); roundClip(ctx, X, Y, Sd, Sd, 12 * g.d); ctx.clip();
       ctx.drawImage(img, X, Y, Sd, Sd);
-      outline(ctx, curF, X, Y, Sd);
+      ctx.translate(X - icrop.x * kk, Y - icrop.y * kk);
+      outline(ctx, curF, 0, 0, M * kk);
       ctx.restore();
     };
     s.enter = restartVideo;

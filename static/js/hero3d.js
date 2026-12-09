@@ -1,10 +1,11 @@
-/* Teaser: the input video (left) and, in sync with it, the trajectory our system keeps for that video, executed by
-   simulated hands in MuJoCo (right, clay 3D, drag to rotate). Over the video (default, "trials"): the simulated pot of
-   each trial that passes the start rule, drawn as its mesh from the video camera (each trial in its own simulated world,
-   brought into the kept trial's camera through that trial's own camera), against the pot in the video (its mask
-   outline, dashed). Below: the system's score for the trials that pass the start rule, and the ruled-out trials grouped
-   by reason. The switch can instead draw the kept trial's simulated hands and pot over the video, or nothing.
-   One real HOT3D test clip (static/hero, written by export_hero.py). Needs three.js r128 and p2d3d.js. */
+/* Teaser: the input video (left) and, in sync with it, the rollout Pix2Dex keeps for that video, executed by simulated
+   hands in MuJoCo (right, clay 3D, drag to rotate). Over the video (default, "hypotheses"): the simulated object of each
+   admitted hypothesis, drawn as its mesh from the video camera (each hypothesis in its own simulated world, brought into
+   the kept rollout's camera through that hypothesis's own camera), against the object in the video (its mask outline,
+   dashed). Below: the 20 hypotheses as a grid, five starts by four grasp shifts, with the gain of each admitted one and
+   a cross for each one the start rule rules out. The switch can instead draw the kept rollout's simulated hands and
+   object over the video, or nothing. One real Set A clip (static/hero, written by export_hero20.py; now OakInk2 920008).
+   Needs three.js r128 and p2d3d.js. */
 (function () {
   "use strict";
   var pair = document.getElementById("pair3d");
@@ -71,14 +72,35 @@
     root.add(o.slab);
     root.add(P.shadowGround(mat.shadow));
     rig.target = S.center; rig.radius = S.radius;
+    /* the view follows the object slowly (its path smoothed over +-0.8 s), framed on the object and the hand that holds it */
+    var W = 24, TF = [], f2, g2;
+    for (f2 = 0; f2 < D.n; f2++) {
+      var a = new T.Vector3(), c = 0;
+      for (g2 = Math.max(0, f2 - W); g2 <= Math.min(D.n - 1, f2 + W); g2++) { a.x += D.obj[g2 * 7]; a.y += D.obj[g2 * 7 + 1]; a.z += D.obj[g2 * 7 + 2]; c++; }
+      a.multiplyScalar(1 / c);
+      a.z = Math.max(0.05, a.z * 0.8);
+      TF.push(a);
+    }
+    var RF = 0.15;
+    for (f2 = 0; f2 < D.n; f2 += 2) {
+      var ob = new T.Vector3(D.obj[f2 * 7], D.obj[f2 * 7 + 1], D.obj[f2 * 7 + 2]);
+      RF = Math.max(RF, ob.distanceTo(TF[f2]) + 0.08);
+      for (var s2 = 0; s2 < 2; s2++) for (var j2 = 0; j2 < 778; j2 += 37) {
+        var o2 = ((f2 * 2 + s2) * 778 + j2) * 3;
+        var hv = new T.Vector3(D.hands[o2] * D.unit, D.hands[o2 + 1] * D.unit, D.hands[o2 + 2] * D.unit);
+        if (hv.distanceTo(ob) < 0.18) RF = Math.max(RF, hv.distanceTo(TF[f2]) + 0.02);
+      }
+    }
+    if (RF < S.radius * 0.85) { rig.follow = TF; rig.radius = RF; rig.cur = TF[0].clone(); }
     var ca = P.camAzimuth(D, S.center);
     /* start close to the recording camera's side, turned a little so the depth reads */
     rig.az0 = ca.az + 0.6; rig.el0 = Math.max(0.5, Math.min(0.9, ca.el * 0.85));
 
-    /* when the pot leaves the table in the kept rollout (first frame 5 mm above its resting height) */
+    /* when the object leaves the table in the kept rollout (first frame 5 mm above its resting height) */
     var z0 = D.obj[2], lift = -1;
     for (var f = 0; f < D.n; f++) if (D.obj[f * 7 + 2] > z0 + 0.005) { lift = f; break; }
-    if (mark && lift > 0) { mark.style.left = (lift / (D.n - 1) * 100) + "%"; mark.hidden = false; }
+    if (D.cinfo[D.chosen].mode !== "R") lift = -1;      /* a held start never leaves the table */
+    if (mark && lift > 0) { mark.style.left = (lift / (D.n - 1) * 100) + "%"; mark.hidden = false; mark.classList.toggle("edge-l", lift / (D.n - 1) < 0.15); }
 
     crop = computeCrop();
     buildScores();
@@ -133,7 +155,7 @@
     segBtns.forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-ov") === m ? "true" : "false"); });
     if (m !== "none" && !ov && D) ov = buildOverlay();
     ovOn = m !== "none" && !!ov;
-    zoomed = !!D && m !== "none";
+    zoomed = !!D;                                 /* every mode keeps the view on the object (a wide video is letterboxed otherwise) */
     applyZoom();
     pair.classList.toggle("show-ov", ovOn);
     pair.classList.toggle("show-trials", m === "trials");
@@ -152,7 +174,8 @@
     });
     if (!(U[2] > U[0])) return { x: 0, y: 0, s: 1 };
     var cw = Math.min(M, Math.max(0.6 * M, 1.2 * Math.max(U[2] - U[0], U[3] - U[1])));
-    return { x: Math.max(0, Math.min(M - cw, (U[0] + U[2]) / 2 - cw / 2)) / M, y: Math.max(0, Math.min(M - cw, (U[1] + U[3]) / 2 - cw / 2)) / M, s: cw / M };
+    var c = P.clampCrop(D, Math.max(0, Math.min(M - cw, (U[0] + U[2]) / 2 - cw / 2)), Math.max(0, Math.min(M - cw, (U[1] + U[3]) / 2 - cw / 2)), cw);
+    return { x: c.x / M, y: c.y / M, s: c.s / M };
   }
   function applyZoom() {
     var vb = video && video.parentNode;
@@ -202,70 +225,114 @@
     ctx.setLineDash([]);
   }
 
-  /* ---------------------------------------------------------------- score per trial (the system's score and start rule) */
+  /* ---------------------------------------------------------------- the 20 hypotheses: 5 starts x 4 grasp shifts */
   var TAU = [-16, -8, 0, 8];
-  function specText(k) {
-    var ci = D.cinfo[k], held = ci.mode === "H", v = (k >> 3) & 1, t = TAU.indexOf(ci.tau);
-    return (held ? "starts in the hand" : "starts on the table") + " · " +
-      (held ? (v ? "grip turned 180°" : "grip fitted to the fingers") : (v ? "second most stable pose" : "most stable pose")) + " · " +
-      (["grasp 0.5 s early", "grasp 0.3 s early", "grasp as estimated", "grasp 0.3 s late"][t < 0 ? 2 : t]) + " · " +
-      (ci.open ? "fingers open at release" : "release as in the video");
+  var STARTS = [
+    { key: "rest", group: "on the table", label: "stable pose", short: "stable pose", long: "resting in a stable table pose" },
+    { key: "nearer", group: "on the table", label: "2–4 cm nearer", short: "nearer", long: "resting, 2–4 cm nearer along the camera ray" },
+    { key: "farther", group: "on the table", label: "2–4 cm farther", short: "farther", long: "resting, 2–4 cm farther along the camera ray" },
+    { key: "held", group: "in the hand", label: "fitted grip", short: "fitted grip", long: "held in the grip fitted to the fingers" },
+    { key: "held180", group: "in the hand", label: "grip turned 180°", short: "turned 180°", long: "held in the fitted grip turned by 180°" }
+  ];
+  /* The depth-shifted starts take the clip's start: resting on the table, or held when the object starts in the hand
+     (their mode in the data). Rows are grouped by that, table first. */
+  var ROWS = null;
+  function rows() {
+    if (ROWS) return ROWS;
+    ROWS = STARTS.map(function (st) {
+      var m = null;
+      D.cinfo.forEach(function (ci) { if (ci.start === st.key && m === null) m = ci.mode; });
+      if ((st.key === "nearer" || st.key === "farther") && m === "H") {
+        var w = st.key === "nearer" ? "nearer" : "farther";
+        return { key: st.key, group: "in the hand", label: "2–4 cm " + w, short: w, long: "held, 2–4 cm " + w + " along the camera ray" };
+      }
+      return st;
+    });
+    ROWS = ROWS.filter(function (r) { return r.group === "on the table"; }).concat(ROWS.filter(function (r) { return r.group !== "on the table"; }));
+    return ROWS;
   }
+  function startOf(k) { var R = rows(); for (var i = 0; i < R.length; i++) if (R[i].key === D.cinfo[k].start) return R[i]; return R[0]; }
+  function tauText(t) { return t === 0 ? "grasp as estimated" : "grasp " + Math.abs(t) + " frames " + (t < 0 ? "early" : "late"); }
+  function gainText(g) { return (Math.abs(g) < 0.005 ? 0 : g).toFixed(2).replace("-", "\u2212"); }
   function groups() {
     var G = { ok: [], push: [], hand: [] };
     D.cinfo.forEach(function (ci, k) { G[ci.allowed ? "ok" : (ci.mode === "H" ? "hand" : "push")].push(k); });
     G.ok.sort(function (a, b) { return D.cinfo[b].score - D.cinfo[a].score; });
     return G;
   }
+  var WORDS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"];
+  /* the object's short name for the text ("burner"), set on the stage; "object" if none */
+  var NOUN = pair.getAttribute("data-noun") || "object";
+  function ruleFires() { return !!(D.C && D.C.rest_only); }
   function defaultInfo() {
-    var G = groups();
-    return "On the video: the pot of each of the " + G.ok.length + " trials that pass the start rule. In the video the pot " +
-      "rests on the table until the hand reaches it, so the " + G.hand.length + " trials that start with it in the hand and the " +
-      G.push.length + " that push it early are ruled out before scoring. Point at a bar or a box to see that trial's pot.";
+    var G = groups(), kc = D.cinfo[D.chosen];
+    if (!ruleFires()) {
+      return "In the first frame the fingertips are already on the " + NOUN + ", so the start rule does not apply and all " +
+        D.nc + " hypotheses are admitted and scored by gain. The highest, " + gainText(kc.score) + ", is kept: the " + NOUN + " " +
+        startOf(D.chosen).long + ", " + tauText(kc.tau) + ". Point at a cell to see that hypothesis's " + NOUN + ".";
+    }
+    var pos = G.ok.filter(function (k) { return D.cinfo[k].score > 0.05; }).length;
+    return "In the video the " + NOUN + " rests on the table and the fingertips start far from it, so only resting starts that leave it in " +
+      "place until the hand arrives are admitted: " + G.ok.length + " of " + D.nc + ". " +
+      (pos === 1 ? "Only one of them" : (WORDS[pos] || pos) + " of them") + " explains the video better than an object that never " +
+      "moves, and is kept. Point at a cell to see that hypothesis's " + NOUN + ".";
   }
   function setInfo(k) {
     if (!info) return;
     if (k < 0) { info.textContent = defaultInfo(); return; }
     var ci = D.cinfo[k], kind = trialKind(k);
-    info.innerHTML = "<b>Trial " + (k + 1) + " of " + D.nc + "</b> · " + specText(k) +
-      (kind === "no" ? " · <b>ruled out</b>: " + ci.why + ", so its score is not used"
-        : " · score " + ci.score.toFixed(2) + (kind === "kept" ? " · <b>kept</b>: the best score among the trials that pass the start rule" : ""));
+    info.innerHTML = "<b>" + startOf(k).long.charAt(0).toUpperCase() + startOf(k).long.slice(1) + "</b> · " + tauText(ci.tau) +
+      (kind === "no" ? " · <b>ruled out</b>: " + (ci.mode === "H" ? "it starts with the " + NOUN + " in the hand, but in the video it rests on the table"
+                                                                   : "it moves the " + NOUN + " " + ci.pre_cm.toFixed(1) + " cm before the hand reaches it")
+        : " · gain " + gainText(ci.score) + (kind === "kept" ? " · <b>kept</b>: the highest gain " + (ruleFires() ? "among the admitted hypotheses" : "of the " + D.nc) : ""));
   }
   function buildScores() {
-    if (!scoreBox) return;
-    var G = groups(), all = [];
-    var grid = scoreBox.querySelector(".ts-groups");
-    if (grid) grid.style.gridTemplateColumns = G.ok.length + "fr " + G.push.length + "fr " + G.hand.length + "fr";
-    var lo = 0, hi = 0;
-    G.ok.forEach(function (k) { lo = Math.min(lo, D.cinfo[k].score); hi = Math.max(hi, D.cinfo[k].score); });
-    var R = Math.max(1e-6, hi - lo), z = -lo / R;
-    function hover(k) { hl = k; all.forEach(function (e) { e.classList.toggle("hl", e._k === k); }); setInfo(k); if (mode !== "trials") setMode("trials"); kick(); }
-    ["ok", "push", "hand"].forEach(function (g) {
-      var box = scoreBox.querySelector('.ts-g[data-g="' + g + '"] .ts-bars');
-      if (!box) return;
-      box.style.gridTemplateColumns = "repeat(" + Math.max(1, G[g].length) + ", minmax(0, 1fr))";
-      if (g === "ok") { var zero = document.createElement("span"); zero.className = "ts-zero"; zero.style.bottom = (z * 100) + "%"; box.appendChild(zero); }
-      G[g].forEach(function (k) {
-        var ci = D.cinfo[k], kind = trialKind(k), e = document.createElement("i");
-        e._k = k;
-        e.setAttribute("role", "listitem");
-        if (g === "ok") {
-          e.className = kind === "kept" ? "kept" : "";
-          if (ci.score < 0) e.classList.add("neg");
-          e.style.setProperty("--z", z.toFixed(4));
-          e.style.setProperty("--h", (Math.abs(ci.score) / R).toFixed(4));
-          e.setAttribute("aria-label", "Trial " + (k + 1) + ", score " + ci.score.toFixed(2) + (kind === "kept" ? ", kept" : ""));
+    var grid = scoreBox && scoreBox.querySelector(".hg");
+    if (!grid) return;
+    var G = groups(), cells = [], hi = 1e-6;
+    G.ok.forEach(function (k) { hi = Math.max(hi, D.cinfo[k].score); });
+    function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+    function hover(k) { hl = k; cells.forEach(function (e) { e.classList.toggle("hl", e._k === k); }); setInfo(k); if (mode !== "trials") setMode("trials"); kick(); }
+    /* header: the grasp shifts */
+    grid.appendChild(el("span", "hg-corner", "grasp shift, frames"));
+    TAU.forEach(function (t) { grid.appendChild(el("span", "hg-col", t > 0 ? "+" + t : String(t).replace("-", "−"))); });
+    var lastGroup = "";
+    rows().forEach(function (st) {
+      if (st.group !== lastGroup) { lastGroup = st.group; grid.appendChild(el("span", "hg-group", st.group)); }
+      var rl = el("span", "hg-row");
+      rl.appendChild(el("span", "l-long", st.label)); rl.appendChild(el("span", "l-short", st.short));
+      grid.appendChild(rl);
+      TAU.forEach(function (t) {
+        var k = -1;
+        D.cinfo.forEach(function (ci, j) { if (ci.start === st.key && ci.tau === t) k = j; });
+        var b = el("button", "hg-c");
+        b.type = "button";
+        if (k < 0) { b.disabled = true; grid.appendChild(b); return; }
+        var ci = D.cinfo[k], kind = trialKind(k);
+        b._k = k;
+        if (kind === "no") {
+          b.classList.add("no");
+          b.appendChild(el("span", "hg-x", "✕"));
+          b.setAttribute("aria-label", st.group + ", " + st.label + ", " + tauText(t) + ": ruled out");
         } else {
-          e.className = "no";
-          e.setAttribute("aria-label", "Trial " + (k + 1) + ", ruled out: " + ci.why);
+          b.classList.add(kind === "kept" ? "kept" : "ok");
+          var bar = el("i", "hg-bar");
+          bar.style.setProperty("--g", Math.max(0, ci.score / hi).toFixed(3));
+          b.appendChild(bar);
+          b.appendChild(el("span", "hg-v", gainText(ci.score)));
+          b.setAttribute("aria-label", st.group + ", " + st.label + ", " + tauText(t) + ": gain " + gainText(ci.score) + (kind === "kept" ? ", kept" : ""));
         }
-        e.addEventListener("pointerenter", function () { hover(k); });
-        e.addEventListener("click", function () { hover(k); });
-        box.appendChild(e); all.push(e);
+        b.addEventListener("pointerenter", function () { hover(k); });
+        b.addEventListener("focus", function () { hover(k); });
+        b.addEventListener("click", function () { hover(k); });
+        grid.appendChild(b); cells.push(b);
       });
     });
-    var wrap = scoreBox.querySelector(".ts-groups");
-    if (wrap) wrap.addEventListener("pointerleave", function () { hl = -1; all.forEach(function (e) { e.classList.remove("hl"); }); setInfo(-1); kick(); });
+    function clear() { hl = -1; cells.forEach(function (e) { e.classList.remove("hl"); }); setInfo(-1); kick(); }
+    var noLeg = scoreBox.querySelector(".tl-no");
+    if (noLeg && noLeg.parentNode) noLeg.parentNode.hidden = !(G.hand.length + G.push.length);
+    grid.addEventListener("pointerleave", clear);
+    grid.addEventListener("focusout", function (e) { if (!grid.contains(e.relatedTarget)) clear(); });
     setInfo(-1);
   }
 
@@ -358,7 +425,9 @@
     if (idle && !P.reduced) { rig.userAz *= 0.985; rig.userEl *= 0.985; }
     var az = rig.az0 + rig.userAz + sway, el = Math.max(0.08, Math.min(1.3, rig.el0 + rig.userEl));
     var half = Math.min(12, Math.atan(Math.tan(12 * Math.PI / 180) * cam.aspect) * 180 / Math.PI);
-    var dist = rig.radius / Math.sin(half * Math.PI / 180) * 0.92, t = rig.target;
+    var t = rig.target;
+    if (rig.follow) { rig.cur.lerp(rig.follow[f], P.reduced ? 1 : 0.06); t = rig.cur; }
+    var dist = rig.radius / Math.sin(half * Math.PI / 180) * 0.92;
     var eye = new T.Vector3(t.x + dist * Math.cos(el) * Math.cos(az), t.y + dist * Math.cos(el) * Math.sin(az), t.z + dist * Math.sin(el));
     root.updateMatrixWorld(true);
     var eW = eye.applyMatrix4(root.matrixWorld), tW = t.clone().applyMatrix4(root.matrixWorld);

@@ -1,29 +1,32 @@
 <!DOCTYPE html>
 <!--
   Project page: "From Pixels to Physically Consistent Dexterity" (pixels2dexterity.github.io).
-  data-draft="true"  -> placeholders are highlighted in amber and a draft bar is shown.
-  data-draft="false" -> placeholder highlight is hidden; missing videos show "Coming soon".
+  9 Dec 2026 redesign: few words, one idea per section, every illustration a real rollout. The earlier, longer page
+  (interactive 3D teaser, method deck, charts) is in git history; its scripts stay in static/js but are not loaded here.
 -->
 <html lang="en" data-draft="false">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>From Pixels to Physically Consistent Dexterity</title>
-  <meta name="description" content="From Pixels to Physically Consistent Dexterity. One RGB video in; dexterous hand–object motion that holds up in physics out.">
+  <title>Pix2Dex: From Pixels to Physically Consistent Dexterity</title>
+  <meta name="description" content="Pix2Dex recovers physically feasible hand–object trajectories from a single RGB video and a known object mesh: it simulates a small set of physically supported alternatives and keeps the rollout whose object motion best explains the video.">
   <!-- Draft: keep the page out of search engines until the paper is public. Remove this line to allow indexing. -->
   <meta name="robots" content="noindex, nofollow">
-  <meta property="og:title" content="From Pixels to Physically Consistent Dexterity">
-  <meta property="og:description" content="Monocular RGB video in, hand–object trajectories that hold up in physics out.">
+  <meta property="og:title" content="Pix2Dex: From Pixels to Physically Consistent Dexterity">
+  <meta property="og:description" content="One RGB video and an object mesh in; a hand–object trajectory that has already been executed in physics out.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://pixels2dexterity.github.io/">
   <link rel="canonical" href="https://pixels2dexterity.github.io/">
   <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0a0e18" media="(prefers-color-scheme: dark)">
-  <link rel="icon" href="static/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="static/img/logo-mix-64.png" type="image/png" sizes="64x64">
+  <link rel="icon" href="static/img/logo-mix-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="static/img/logo-mix-256.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="static/css/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&family=Geist+Mono:wght@400..600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="static/css/style.css?v=1209a">
+  <link rel="stylesheet" href="static/css/home.css?v=1209m">
   <script>
     /* Apply a stored theme before first paint. */
     (function () {
@@ -36,17 +39,15 @@
 </head>
 <body>
 
-<div class="draft-bar" role="note">
-  <strong>Draft preview</strong> · amber marks are placeholders · this page is not published
-</div>
-
 <nav class="topnav" aria-label="Sections">
   <div class="topnav-inner">
-    <a class="topnav-brand" href="#top" aria-label="Back to top"><img src="static/img/favicon.svg" alt="" width="22" height="22"><span class="brand-text">From Pixels to Physically Consistent Dexterity</span></a>
+    <a class="topnav-brand" href="#top" aria-label="Back to top"><img src="static/img/logo-mix-64.png" alt="" width="26" height="26"><span class="brand-name">Pix2Dex</span></a>
     <div class="topnav-links">
+      <a href="#problem">Problem</a>
       <a href="#method">Method</a>
-      <a href="#abstract">Abstract</a>
       <a href="#results">Results</a>
+      <a href="#robots">Robot hands</a>
+      <a href="#limits">Limitations</a>
     </div>
     <button class="theme-toggle" type="button" aria-label="Switch colour theme" title="Switch colour theme">
       <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>
@@ -59,13 +60,13 @@
 
   <!-- ===================== HERO ===================== -->
   <header class="hero wrap">
-    <h1 class="title">From <span class="t-red">Pixels</span> to <span class="t-blue">Physically Consistent</span> Dexterity</h1>
-    <p class="subtitle">One RGB video in. Dexterous hand–object motion that holds up in physics out.</p>
+    <h1 class="title"><span class="sr-only">Pix2Dex: </span>From <span class="px-word"><span class="px-txt">Pixels</span><canvas aria-hidden="true"></canvas></span> to <span class="t-blue">Physically Consistent</span> Dexterity</h1>
+    <p class="subtitle">One RGB video and the object's mesh in. A hand–object trajectory that has already been executed in physics out.</p>
 
     <ul class="authors">
-      <li>Süleyman Talha Belen</li>
-      <li>Ece Kunduracıoğlu</li>
-      <li>Özgür S. Öğüz</li>
+      <li><a href="https://stalhabelen.github.io" target="_blank" rel="noopener">Süleyman Talha Belen</a></li>
+      <li><a href="https://ecekun.github.io/" target="_blank" rel="noopener">Ece Kunduracıoğlu</a></li>
+      <li><a href="https://oz-oguz.github.io/" target="_blank" rel="noopener">Özgür S. Öğüz</a></li>
     </ul>
     <ul class="affils">
       <li><img class="affil-logo" src="static/img/bilkent.svg" alt="" width="34" height="34">Bilkent University</li>
@@ -84,265 +85,120 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7l-5 5 5 5M15 7l5 5-5 5"/></svg>
         <span>Code</span>
       </a>
-      <a class="btn is-soon" href="#" aria-disabled="true" data-soon="Video coming soon">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.2v5.6l4.8-2.8z" class="fill"/></svg>
-        <span>Video</span>
-      </a>
     </div>
   </header>
 
-  <!-- ===================== TEASER: input video -> what our system produces in physics ===================== -->
-  <section class="teaser wrap" aria-label="The input video and the physics rollout our system keeps for it">
-    <div class="pair3d" id="pair3d">
-      <div class="pane pane-in">
-        <p class="pane-label"><span class="pl-k">Input</span><span class="pl-d">one RGB video, and our physics trials over it</span></p>
-        <div class="pane-box vid-box">
-          <video id="heroVideo" muted playsinline loop autoplay preload="auto" aria-label="Input: a person picks up a coffee pot (HOT3D test video)">
-            <source src="static/hero/hero_input.mp4" type="video/mp4">
-          </video>
-          <canvas id="heroOverlay" class="vid-overlay" aria-label="The simulated pot of each physics trial that passes the start rule, drawn over the video from the camera"></canvas>
-          <canvas id="heroTrials" class="vid-trials" aria-hidden="true"></canvas>
-          <div class="ov-seg" role="group" aria-label="What to draw over the video">
-            <button type="button" data-ov="trials" aria-pressed="true">trials</button>
-            <button type="button" data-ov="kept" aria-pressed="false">kept trial</button>
-            <button type="button" data-ov="none" aria-pressed="false">video only</button>
+  <!-- ===================== THE IDEA, TO WATCH ===================== -->
+  <section class="wrap ideafilm" id="idea" aria-label="The idea in three steps">
+    <div class="if-stage">
+      <ol class="if-acts">
+        <li class="if-act" data-i="0" tabindex="0"><span class="if-n">01</span><p class="if-h">One video</p><p class="if-s">A single camera cannot tell where the beaker really is, or when the fingers really take it.</p><i class="if-bar"><b></b></i></li>
+        <li class="if-act" data-i="1" tabindex="0"><span class="if-n">02</span><p class="if-h">Twenty guesses, in physics</p><p class="if-s">Each start and grasp time is executed by simulated hands. Only contact moves the beaker.</p><i class="if-bar"><b></b></i></li>
+        <li class="if-act" data-i="2" tabindex="0"><span class="if-n">03</span><p class="if-h">The one the video confirms</p><p class="if-s">Drawn back onto the video, the kept rollout follows what the camera saw.</p><i class="if-bar"><b></b></i></li>
+      </ol>
+      <div class="if-screen">
+        <video muted playsinline preload="none" data-src="static/videos/920008_input.mp4" aria-label="The input video"></video>
+        <video muted playsinline preload="none" data-src="static/videos/920008_hyps20.mp4" aria-label="Twenty hypotheses executed in physics, the kept one solid"></video>
+        <video muted playsinline preload="none" data-src="static/videos/920008_ours_cam.mp4" aria-label="The kept rollout drawn over the input video"></video>
+        <span class="if-tag"></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== THE PROBLEM ===================== -->
+  <section id="problem" class="section problem" aria-label="Why video object poses are not enough">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow">The problem</p>
+        <h2>From pixels, the hand is easy. The object is not.</h2>
+        <p class="lead">An RGB tracker estimates the object from the image alone. Its pose flips, jumps and drifts, and simulated
+        hands that follow it lose the object.</p>
+      </div>
+      <div class="pb-demo" data-sync>
+        <figure class="pb-c"><figcaption><span class="pb-n">Input video</span></figcaption><div class="media" style="--ar: 1 / 1" data-label="Input video"><video muted loop playsinline preload="none" data-src="static/videos/920008_input.mp4" aria-label="A person moves a beaker across the table and sets it down"></video></div><p>A person moves a beaker across the table and sets it down.</p></figure>
+        <figure class="pb-c pb-bad"><figcaption><span class="pb-n">RGB tracker, in physics</span><span class="cv-badge no">not carried</span></figcaption><div class="media" style="--ar: 1 / 1" data-label="RGB tracker in physics"><video muted loop playsinline preload="none" data-src="static/videos/pb_920008.mp4" aria-label="Simulated hands following the tracker's beaker pose"></video></div><p>Its beaker starts a metre above the table, turns sideways in the hand and is never set down.</p></figure>
+        <figure class="pb-c pb-good"><figcaption><span class="pb-n">Pix2Dex, in physics</span><span class="cv-badge ok">carried</span></figcaption><div class="media" style="--ar: 1 / 1" data-label="Pix2Dex in physics"><video muted loop playsinline preload="none" data-src="static/videos/920008_ours.mp4" aria-label="Simulated hands carrying the beaker upright and setting it down"></video></div><p>Same video, same hands: carried upright and set down on the table.</p></figure>
+      </div>
+      <div class="pb-stat pb-wide">
+        <div>
+          <p class="pb-k">Frames with a rotation error above 45°, on 44 test clips</p>
+          <div class="pb-bars">
+            <div class="pb-bar"><span class="pb-l">Wrists</span><i><b style="--w:.3"></b></i><span class="pb-v2">0.3%</span></div>
+            <div class="pb-bar is-obj"><span class="pb-l">Objects</span><i><b style="--w:42.3"></b></i><span class="pb-v2">42.3%</span></div>
           </div>
         </div>
-        <div class="trial-score" id="trialScore">
-          <p class="ts-head"><b>The 32 trials</b><span>score = how well its pot covers the pot in the video</span></p>
-          <div class="ts-groups">
-            <div class="ts-g" data-g="ok"><div class="ts-bars" role="list" aria-label="Trials that pass the start rule, by score"></div><p class="ts-lab">pass the start rule, by score</p></div>
-            <div class="ts-g" data-g="push"><div class="ts-bars" role="list" aria-label="Trials ruled out: they push the pot before the grasp"></div><p class="ts-lab"><span class="x">✕</span> push it early</p></div>
-            <div class="ts-g" data-g="hand"><div class="ts-bars" role="list" aria-label="Trials ruled out: they start with the pot in the hand"></div><p class="ts-lab"><span class="x">✕</span> start with it in the hand</p></div>
-          </div>
-          <ul class="ts-legend">
-            <li><i class="tl tl-kept"></i>kept</li>
-            <li><i class="tl tl-ok"></i>other trials that pass the start rule</li>
-            <li><i class="tl tl-no"></i>ruled out</li>
-            <li><i class="tl tl-obs"></i>the pot in the video</li>
-          </ul>
-          <p class="ts-info" aria-live="polite"></p>
-        </div>
-      </div>
-
-      <div class="pair-arrow" aria-hidden="true">
-        <span class="pa-line"></span>
-        <span class="pa-dot"><svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6"/></svg></span>
-        <span class="pa-txt">our system</span>
-      </div>
-
-      <div class="pane pane-out">
-        <p class="pane-label"><span class="pl-k pl-blue">Output</span><span class="pl-d">the trial we keep, executed in physics</span></p>
-        <div class="pane-box gl-box">
-          <canvas id="heroGL" aria-label="The trajectory our system keeps for this video, executed by simulated hands in MuJoCo. Drag to rotate."></canvas>
-          <span class="drag-hint" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg>drag to rotate</span>
-          <p class="stage-nogl">The 3D view needs WebGL.</p>
-        </div>
+        <p class="pb-d">Most object errors are flips of about 180°, where opposite sides look alike, and depth along the camera ray
+        and the moment of contact are ambiguous from one view. Followed as is, the tracker's pose carries the object on 14.0 of
+        30 test clips (mean over three physics seeds); Pix2Dex, from the same videos, on 19.7.</p>
       </div>
     </div>
+  </section>
 
-    <div class="scrub" id="heroScrub">
-      <button class="stage-btn icon" id="heroPlay" type="button" aria-label="Pause">
-        <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="5.5" width="3.4" height="13" rx="1"/><rect x="13.6" y="5.5" width="3.4" height="13" rx="1"/></svg>
-        <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>
-      </button>
-      <div class="scrub-track" id="scrubTrack" role="slider" tabindex="0" aria-label="Time in the clip" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-        <i class="scrub-fill"></i>
-        <i class="scrub-mark" id="scrubMark" hidden><span>pot leaves the table</span></i>
-        <i class="scrub-head"></i>
+  <!-- ===================== TEASER: one clip, three views, one clock ===================== -->
+  <section class="wrap teaser2" aria-label="One input video and the trajectory Pix2Dex recovers from it">
+    <div class="tdeck" id="tdeck" aria-roledescription="carousel" aria-label="Input videos and the trajectories Pix2Dex recovers from them" data-src="static/videos/manifest.json">
+      <div class="td-stage"></div>
+      <div class="td-ui">
+        <button class="td-play" type="button" aria-label="Pause">
+          <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="5.5" width="3.4" height="13" rx="1"/><rect x="13.6" y="5.5" width="3.4" height="13" rx="1"/></svg>
+          <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>
+        </button>
+        <div class="td-track" role="slider" tabindex="0" aria-label="Time in the clip" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i class="td-fill"></i><i class="td-head"></i></div>
+        <span class="td-time">00.0 / 5.0 s</span>
       </div>
+      <div class="td-nav">
+        <button class="td-arrow" type="button" data-dir="-1" aria-label="Previous clip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"/></svg></button>
+        <div class="td-dots" role="tablist" aria-label="Clips"></div>
+        <button class="td-arrow" type="button" data-dir="1" aria-label="Next clip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></button>
+        <button class="td-ov" type="button" aria-pressed="false" title="Draw our result over the input video, from the estimated camera">draw on the video</button>
+      </div>
+      <p class="td-cap">Left, the input video. Right, the trajectory Pix2Dex recovers from it, executed by simulated hands in physics, on the same clock.</p>
     </div>
 
-    <p class="teaser-cap">
-      A held-out HOT3D test video. On the left, the simulated pot of each of our physics trials is drawn over the video,
-      with the verdict for all 32 trials below; on the right, the trial our system keeps, executed by simulated hands in MuJoCo. The pot is never scripted: it moves
-      only because the simulated fingers move it.
-      <a href="#method">How the trials are made and checked ↓</a>
-    </p>
-
-    <div class="tldr">
-      <span class="tldr-k">TL;DR</span>
-      <p>One RGB video does not pin down a single 3D hand–object motion, so we do not trust one reconstruction.
-      We turn the video into many candidate trajectories, run each with a dexterous hand in a physics simulator,
-      and keep the one that holds up and agrees with the video.</p>
-    </div>
   </section>
 
   <!-- ===================== METHOD ===================== -->
-  <section id="method" class="section sec-alt">
+  <section id="method" class="section">
     <div class="wrap">
       <div class="sec-head">
-        <h2>How one trajectory is chosen</h2>
-        <p class="lead">
-          Perception from a single video is uncertain. Instead of fixing that uncertainty early, we carry it forward as
-          a set of candidates and let physics and the video decide. Every card below shows the real run on the video above.
-        </p>
+        <p class="eyebrow">Method</p>
+        <h2>Let physics propose, let the video decide</h2>
       </div>
 
-      <div class="deck" id="methodDeck">
-        <ol class="deck-tabs" role="tablist" aria-label="Six steps">
-          <li><button type="button" role="tab" id="dtab0" aria-controls="dcard0"><span class="n">1</span><span class="tl">Input</span><i class="bar"></i></button></li>
-          <li><button type="button" role="tab" id="dtab1" aria-controls="dcard1"><span class="n">2</span><span class="tl">Estimate</span><i class="bar"></i></button></li>
-          <li><button type="button" role="tab" id="dtab2" aria-controls="dcard2"><span class="n">3</span><span class="tl">Propose</span><i class="bar"></i></button></li>
-          <li><button type="button" role="tab" id="dtab3" aria-controls="dcard3"><span class="n">4</span><span class="tl">Simulate</span><i class="bar"></i></button></li>
-          <li><button type="button" role="tab" id="dtab4" aria-controls="dcard4"><span class="n">5</span><span class="tl">Check</span><i class="bar"></i></button></li>
-          <li><button type="button" role="tab" id="dtab5" aria-controls="dcard5"><span class="n">6</span><span class="tl">Keep</span><i class="bar"></i></button></li>
-        </ol>
-
-        <div class="deck-stack">
-          <article class="dcard" data-k="0" id="dcard0" role="tabpanel" aria-labelledby="dtab0">
-            <div class="dcard-vis"><canvas aria-label="The input video and the object's mesh"></canvas></div>
-            <div class="dcard-txt">
-              <p class="dcard-head"><span class="num">1</span><b>A video and a mesh</b></p>
-              <p>The input is one monocular RGB video of a person handling an object, and the object's 3D mesh.
-              No depth sensor and no motion capture.</p>
-              <ul class="legend">
-                <li><i class="sw sw-video"></i>input video</li>
-                <li><i class="sw sw-obj"></i>the object's mesh</li>
-              </ul>
-            </div>
-          </article>
-
-          <article class="dcard" data-k="1" id="dcard1" role="tabpanel" aria-labelledby="dtab1">
-            <div class="dcard-vis"><canvas aria-label="Hands and object pose estimated from the video, drawn over it from the camera"></canvas></div>
-            <div class="dcard-txt">
-              <p class="dcard-head"><span class="num">2</span><b>Estimate from pixels</b></p>
-              <p>From the video we estimate per-frame MANO hands and the object's 6D pose. From one view these are
-              uncertain: how far along the camera ray the hand is, when contact starts, and how the object sits under the fingers.</p>
-              <ul class="legend">
-                <li><i class="sw sw-est"></i>hands estimated from the video</li>
-                <li><i class="sw sw-obj"></i>object pose estimated from the video</li>
-              </ul>
-            </div>
-          </article>
-
-          <article class="dcard dcard-wide" data-k="2" id="dcard2" role="tabpanel" aria-labelledby="dtab2" data-dur="15">
-            <div class="dcard-vis"><canvas aria-label="One candidate at a time: the path it proposes for the pot, over the hands estimated from the video"></canvas><span class="vis-chip" data-role="propchip"></span></div>
-            <div class="dcard-txt">
-              <p class="dcard-head"><span class="num">3</span><b>Propose candidates</b></p>
-              <p class="dcard-sub">The video leaves four things open. Each candidate is one set of answers:</p>
-              <dl class="factors" data-role="factors">
-                <div class="fq" data-q="mode"><dt>Where is the pot at the start?</dt><dd><span>on the table</span><span>already in the hand</span></dd></div>
-                <div class="fq" data-q="var"><dt>In which pose?</dt><dd><span data-r="most stable on the table" data-h="grip fitted to the fingers">most stable on the table</span><span data-r="second most stable" data-h="same grip, turned 180°">second most stable</span></dd></div>
-                <div class="fq" data-q="tau"><dt>When does the hand take it?</dt><dd><span>0.5 s early</span><span>0.3 s early</span><span>as estimated</span><span>0.3 s late</span></dd></div>
-                <div class="fq" data-q="open"><dt>How does the hand let go?</dt><dd><span>as in the video</span><span>fingers open</span></dd></div>
-              </dl>
-              <p class="fx-total">2 × 2 × 4 × 2 = <b>32 candidates</b> for this video</p>
-            </div>
-          </article>
-
-          <article class="dcard" data-k="3" id="dcard3" role="tabpanel" aria-labelledby="dtab3" data-dur="17">
-            <div class="dcard-vis"><canvas aria-label="Candidates executed in physics, one after another, each drawn over the video from the camera"></canvas><span class="vis-chip" data-role="simchip"></span></div>
-            <div class="dcard-txt">
-              <p class="dcard-head"><span class="num">4</span><b>Try each one in physics</b></p>
-              <p>Every candidate is executed by our dexterous retargeter in MuJoCo. Here each trial is drawn over the
-              video, seen from the camera. The simulated hands follow the candidate; the pot is never scripted, so it
-              goes only where the fingers push or carry it. Where it ends up can differ from the real pot underneath,
-              and that is what the next step checks.</p>
-              <ul class="legend">
-                <li><i class="sw sw-video"></i>the input video, underneath</li>
-                <li><i class="sw sw-simhand"></i>simulated hands</li>
-                <li><i class="sw sw-trial"></i>the pot in physics, and the path it took</li>
-              </ul>
-            </div>
-          </article>
-
-          <article class="dcard dcard-check" data-k="4" id="dcard4" role="tabpanel" aria-labelledby="dtab4" data-dur="13">
-            <div class="dcard-vis vis-check">
-              <div class="chk-pair">
-                <figure><canvas class="chk-a" aria-hidden="true"></canvas><figcaption data-role="capA">Video</figcaption></figure>
-                <figure><canvas class="chk-b" aria-hidden="true"></canvas><figcaption data-role="capB">Candidate, in physics</figcaption></figure>
-              </div>
-              <div class="chk-board" aria-hidden="true">
-                <div class="grp" data-g="hand"><div class="sqs"></div><span class="gl">start in the hand</span></div>
-                <div class="grp" data-g="push"><div class="sqs"></div><span class="gl">push it early</span></div>
-                <div class="grp" data-g="ok"><div class="sqs"></div><span class="gl">ranked by match</span></div>
-              </div>
-            </div>
-            <div class="dcard-txt">
-              <p class="dcard-head"><span class="num">5</span><b>Check against the video</b></p>
-              <ol class="beats">
-                <li data-beat="0"><span class="bx bx-no">✕</span><span><b>16</b> candidates start with the pot already in the hand. In the video it starts on the table.</span></li>
-                <li data-beat="1"><span class="bx bx-no">✕</span><span><b>4</b> candidates push the pot before the hand reaches it, by <b data-role="pushcm">8.5</b> cm or more.</span></li>
-                <li data-beat="2"><span class="bx bx-ok">↕</span><span>The other <b>12</b> are ranked by how well their simulated pot, seen from the camera, covers the pot in the video.</span></li>
-              </ol>
-              <ul class="legend">
-                <li><i class="sw sw-mask"></i>the pot in the video</li>
-                <li><i class="sw sw-bad"></i>a rejected candidate</li>
-              </ul>
-            </div>
-          </article>
-
-          <article class="dcard dcard-keep" data-k="5" id="dcard5" role="tabpanel" aria-labelledby="dtab5">
-            <div class="dcard-vis"><canvas aria-label="The kept rollout in physics; inset: the same rollout drawn over the video from the camera"></canvas><span class="vis-chip vis-chip-in">the same rollout, over the video</span></div>
-            <div class="dcard-txt">
-              <p class="dcard-head"><span class="num">6</span><b>Keep the best</b></p>
-              <p>The best-ranked candidate is kept. It agrees with the video, and it has already been executed by a dexterous
-              hand in physics, so it can serve as robot demonstration data.</p>
-              <ul class="legend">
-                <li><i class="sw sw-kept"></i>the pot in the kept rollout, and its path</li>
-                <li><i class="sw sw-hand"></i>simulated hands</li>
-                <li><i class="sw sw-mask"></i>the pot in the video</li>
-              </ul>
-            </div>
-          </article>
+      <div class="explore" id="explore" data-src="static/videos/explore_910004.json">
+        <div class="ex-head">
+          <h3>Play with the hypotheses</h3>
+          <p>Choose where the can starts and when the hand takes it. Physics shows what follows; the score says how well it
+          matches the video. Can you find the one Pix2Dex keeps?</p>
         </div>
-
-        <div class="deck-ui">
-          <button class="stage-btn icon" id="deckPlay" type="button" aria-label="Pause the steps">
-            <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="5.5" width="3.4" height="13" rx="1"/><rect x="13.6" y="5.5" width="3.4" height="13" rx="1"/></svg>
-            <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>
-          </button>
-          <button class="stage-btn icon" id="deckNext" type="button" aria-label="Next step">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5.5l7 6.5-7 6.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          </button>
+        <div class="ex-body">
+          <div class="ex-stage">
+            <figure class="ex-v"><figcaption><span>Drawn over the video</span></figcaption><div class="media ex-media" style="--ar: 1 / 1"><video muted playsinline loop preload="auto" data-role="exvid" aria-label="The chosen hypothesis drawn over the input video from its camera"></video></div></figure>
+            <figure class="ex-v"><figcaption><span>In physics</span><button type="button" class="ex-all" data-role="exall" aria-pressed="false" title="Show all twenty at once">all 20</button></figcaption><div class="media ex-media" style="--ar: 1 / 1"><video muted playsinline loop preload="auto" data-role="exphy" aria-label="The chosen hypothesis executed in physics"></video></div></figure>
+          </div>
+          <div class="ex-panel">
+            <div class="ex-q">
+              <p class="ex-ql"><span>1</span>Where does the can start?</p>
+              <div class="ex-opts" role="radiogroup" aria-label="Where the can starts" data-role="exstart"></div>
+            </div>
+            <div class="ex-q">
+              <p class="ex-ql"><span>2</span>When does the hand take it?</p>
+              <div class="ex-opts ex-tau" role="radiogroup" aria-label="When the hand takes it" data-role="extau"></div>
+            </div>
+            <div class="ex-res" aria-live="polite">
+              <div class="ex-score"><span class="ex-num" data-role="exnum">–</span><span class="ex-rank" data-role="exrank"></span><span class="ex-kept" data-role="exkept" hidden>Pix2Dex keeps this one</span></div>
+              <p class="ex-out" data-role="exout"></p>
+              <div class="ex-strip" data-role="exstrip" aria-label="All twenty scores; pick one to see it"><div class="ex-axis"></div></div>
+              <p class="ex-axl"><span data-role="exmin"></span><span>score of all 20</span><span data-role="exmax"></span></p>
+            </div>
+            <div class="ex-act">
+              <button type="button" class="ex-btn ex-primary" data-role="exbest">Show Pix2Dex's choice</button>
+              <button type="button" class="ex-btn" data-role="exrand">Surprise me</button>
+            </div>
+          </div>
         </div>
-        <video id="deckVideo" class="stage-video" muted playsinline loop preload="metadata" aria-hidden="true" tabindex="-1">
-          <source src="static/hero/hero_input.mp4" type="video/mp4">
-        </video>
-      </div>
-
-      <div class="ideas">
-        <div class="idea">
-          <span class="idea-n">01</span>
-          <h3>Don't commit to one reconstruction</h3>
-          <p>A single view leaves depth, contact timing and in-hand rotation ambiguous. We keep many hypotheses instead of picking one too early.</p>
-        </div>
-        <div class="idea">
-          <span class="idea-n">02</span>
-          <h3>Physics as the judge</h3>
-          <p>Physical consistency is checked, not assumed: the object is moved only through contact with the simulated hand.</p>
-        </div>
-        <div class="idea">
-          <span class="idea-n">03</span>
-          <h3>Robot-ready by construction</h3>
-          <p>What is kept has already been executed by a dexterous hand, so it can serve directly as robot demonstration data.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ===================== ABSTRACT ===================== -->
-  <section id="abstract" class="section">
-    <div class="wrap narrow">
-      <div class="sec-head"><h2>Abstract</h2></div>
-      <div class="prose">
-        <p>
-          Human videos of hand–object manipulation are an abundant record of dexterous skill, but turning a single
-          monocular RGB video into motion that a robot hand can execute remains an open problem. From one view, the
-          hand's depth along the camera ray, the moment and place of contact, and the object's pose under the hand are
-          all ambiguous. A pipeline that commits to one reconstruction carries these errors straight into the simulator,
-          where objects float, fall or pass through the fingers.
-        </p>
-        <p>
-          Our method does not commit to one reconstruction. Given a video and the object's mesh, we estimate
-          per-frame MANO hand poses and the object's 6D pose, and expand these noisy estimates into many candidate
-          hand–object trajectories. Each candidate is executed in MuJoCo by a dexterous retargeter, in which the object
-          is never scripted: it moves only if the simulated hand moves it. Physics then acts as the judge, keeping only
-          the trajectories in which the object is carried by the hand, nothing falls and nothing penetrates. The kept
-          trajectories agree with the video and are physically consistent by construction, which makes them candidates
-          for dexterous robot training data.
-        </p>
+        <p class="ex-foot">An H2O clip from our test set. Score: how much better the simulated can, seen from the camera, matches the video than one that never moves.
+        The outcome is measured on the last simulated frame.</p>
       </div>
     </div>
   </section>
@@ -351,95 +207,98 @@
   <section id="results" class="section sec-alt">
     <div class="wrap">
       <div class="sec-head">
-        <h2>Results</h2>
-        <p class="lead">Each pair shows the input video next to the physics rollout of the kept trajectory, executed by a dexterous hand in MuJoCo.</p>
-        <p class="notice">Results are being finalized. Videos will be added here soon.</p>
+        <p class="eyebrow">Results</p>
+        <h2>More clips carried, from video alone</h2>
       </div>
 
-      <h3 class="subhead">Video → physics</h3>
-      <div class="pairs">
-        <article class="pair">
-          <div class="pair-media">
-            <div class="media" style="--ar: 1 / 1" data-label="Input video" data-file="static/videos/r1_input.mp4" data-chip="Input">
-              <video autoplay muted loop playsinline preload="metadata"><source src="static/videos/r1_input.mp4" type="video/mp4"></video>
-            </div>
-            <div class="media" style="--ar: 1 / 1" data-label="Physics rollout" data-file="static/videos/r1_sim.mp4" data-chip="Simulation">
-              <video autoplay muted loop playsinline preload="metadata"><source src="static/videos/r1_sim.mp4" type="video/mp4"></video>
-            </div>
-          </div>
-        </article>
-        <article class="pair">
-          <div class="pair-media">
-            <div class="media" style="--ar: 1 / 1" data-label="Input video" data-file="static/videos/r2_input.mp4" data-chip="Input">
-              <video autoplay muted loop playsinline preload="metadata"><source src="static/videos/r2_input.mp4" type="video/mp4"></video>
-            </div>
-            <div class="media" style="--ar: 1 / 1" data-label="Physics rollout" data-file="static/videos/r2_sim.mp4" data-chip="Simulation">
-              <video autoplay muted loop playsinline preload="metadata"><source src="static/videos/r2_sim.mp4" type="video/mp4"></video>
-            </div>
-          </div>
-        </article>
-        <article class="pair">
-          <div class="pair-media">
-            <div class="media" style="--ar: 1 / 1" data-label="Input video" data-file="static/videos/r3_input.mp4" data-chip="Input">
-              <video autoplay muted loop playsinline preload="metadata"><source src="static/videos/r3_input.mp4" type="video/mp4"></video>
-            </div>
-            <div class="media" style="--ar: 1 / 1" data-label="Physics rollout" data-file="static/videos/r3_sim.mp4" data-chip="Simulation">
-              <video autoplay muted loop playsinline preload="metadata"><source src="static/videos/r3_sim.mp4" type="video/mp4"></video>
-            </div>
-          </div>
-        </article>
-        <article class="pair">
-          <div class="pair-media">
-            <div class="media" style="--ar: 1 / 1" data-label="Input video" data-file="static/videos/r4_input.mp4" data-chip="Input">
-              <video autoplay muted loop playsinline preload="metadata"><source src="static/videos/r4_input.mp4" type="video/mp4"></video>
-            </div>
-            <div class="media" style="--ar: 1 / 1" data-label="Physics rollout" data-file="static/videos/r4_sim.mp4" data-chip="Simulation">
-              <video autoplay muted loop playsinline preload="metadata"><source src="static/videos/r4_sim.mp4" type="video/mp4"></video>
-            </div>
-          </div>
-        </article>
-      </div>
+      <ul class="stats stats3">
+        <li class="stat">
+          <p class="stat-v"><span class="sv-n">65.6%</span><span class="sv-vs">vs 46.7%</span></p>
+          <p class="stat-d">of 30 held-out clips carried, against a model-based RGB object tracker</p>
+        </li>
+        <li class="stat">
+          <p class="stat-v"><span class="sv-n">56.7%</span><span class="sv-vs">vs 20%</span></p>
+          <p class="stat-d">against Do As I Do, a released end-to-end video-to-robot pipeline</p>
+        </li>
+        <li class="stat">
+          <p class="stat-v"><span class="sv-n">0.4 mm</span></p>
+          <p class="stat-d">deepest hand–object contact, median over clips: valid by construction</p>
+        </li>
+      </ul>
 
-      <h3 class="subhead">One video, many candidates</h3>
-      <p class="subhead-note">The same input executed under different candidate trajectories. Physics keeps the one that carries the object.</p>
-      <div class="cands">
-        <figure class="cand">
-          <div class="media" style="--ar: 1 / 1" data-label="Input video" data-file="static/videos/c_input.mp4" data-chip="Input">
-            <video autoplay muted loop playsinline preload="metadata"><source src="static/videos/c_input.mp4" type="video/mp4"></video>
+      <div class="claim" id="gallery">
+        <h3 class="claim-h">Same video, same hands, same physics: only the object reference differs</h3>
+        <p class="claim-d">Every column is a MuJoCo rollout in which the object moves only through contact. Pick a clip; <b>+ Pix2Dex</b>
+        draws our rollout over the video.</p>
+        <div class="clipview" id="clipView">
+          <div class="cv-picker" role="tablist" aria-label="Clips"></div>
+          <div class="cv-cols" data-cols="4">
+            <figure class="cv-col cv-in" data-k="input"><figcaption><span class="cv-k">Input video</span><button type="button" class="cv-ov" data-role="cvov" aria-pressed="false" title="Draw our kept rollout over the video, from the estimated camera">+ Pix2Dex</button></figcaption><div class="media" style="--ar: 1 / 1" data-label="Input video"><video muted loop playsinline preload="none"></video></div></figure>
+            <figure class="cv-col" data-k="tracker"><figcaption><span class="cv-k">RGB tracker</span><span class="cv-badge"></span></figcaption><div class="media" style="--ar: 1 / 1" data-label="RGB tracker"><video muted loop playsinline preload="none"></video></div></figure>
+            <figure class="cv-col is-ours" data-k="ours"><figcaption><span class="cv-k">Pix2Dex</span><span class="cv-badge"></span></figcaption><div class="media" style="--ar: 1 / 1" data-label="Pix2Dex"><video muted loop playsinline preload="none"></video></div></figure>
+            <figure class="cv-col" data-k="mocap"><figcaption><span class="cv-k">Motion-capture input</span><span class="cv-badge"></span></figcaption><div class="media" style="--ar: 1 / 1" data-label="Motion-capture input"><video muted loop playsinline preload="none"></video></div></figure>
           </div>
-          <figcaption>Input</figcaption>
-        </figure>
-        <figure class="cand cand-keep">
-          <div class="media" style="--ar: 1 / 1" data-label="Kept candidate" data-file="static/videos/c_kept.mp4">
-            <video autoplay muted loop playsinline preload="metadata"><source src="static/videos/c_kept.mp4" type="video/mp4"></video>
+          <p class="cv-note" data-role="cvnote"></p>
+          <p class="cv-fine">Set A clips on which Pix2Dex carries the object; a missed one is under <a href="#limits">Limitations</a>. Physics seed 0, labelled with the paper's carried criterion.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== ROBOT HANDS ===================== -->
+  <section id="robots" class="section">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow">Robot hands</p>
+        <h2>One plan, three robot hands</h2>
+        <p class="lead">Retargeted to Wuji 2.2, Inspire and Ruka in the same physics, our plans carry two to four more clips than the
+        tracker's on every hand.</p>
+      </div>
+      <div class="robot-vids robot-solo" data-sync data-clip="910013">
+        <div class="rv-top">
+          <div class="seg seg-clip" role="group" aria-label="Which clip">
+            <button type="button" data-clip="910013" aria-pressed="true">book</button>
+            <button type="button" data-clip="002179" aria-pressed="false">potato masher</button>
           </div>
-          <figcaption><span class="mark mark-ok">✓</span> Carried · kept</figcaption>
-        </figure>
-        <figure class="cand">
-          <div class="media" style="--ar: 1 / 1" data-label="Rejected candidate" data-file="static/videos/c_falls.mp4">
-            <video autoplay muted loop playsinline preload="metadata"><source src="static/videos/c_falls.mp4" type="video/mp4"></video>
-          </div>
-          <figcaption><span class="mark mark-no">✕</span> Object falls · rejected</figcaption>
-        </figure>
-        <figure class="cand">
-          <div class="media" style="--ar: 1 / 1" data-label="Rejected candidate" data-file="static/videos/c_penetrates.mp4">
-            <video autoplay muted loop playsinline preload="metadata"><source src="static/videos/c_penetrates.mp4" type="video/mp4"></video>
-          </div>
-          <figcaption><span class="mark mark-no">✕</span> Penetration · rejected</figcaption>
-        </figure>
+        </div>
+        <div class="rv-grid rv-4">
+          <figure class="rv rv-plan"><div class="media" style="--ar: 1 / 1" data-label="Pix2Dex plan" data-chip="Our plan · MANO"><video muted loop playsinline preload="none" data-pat="static/videos/{clip}_ours.mp4" aria-label="Our kept rollout with MANO hands"></video></div></figure>
+          <figure class="rv"><div class="media" style="--ar: 1 / 1" data-label="Wuji 2.2" data-chip="Wuji 2.2"><video muted loop playsinline preload="none" data-pat="static/videos/{clip}_wuji2.mp4" aria-label="The same plan executed by the Wuji 2.2 hand"></video></div></figure>
+          <figure class="rv"><div class="media" style="--ar: 1 / 1" data-label="Inspire" data-chip="Inspire"><video muted loop playsinline preload="none" data-pat="static/videos/{clip}_inspire.mp4" aria-label="The same plan executed by the Inspire hand"></video></div></figure>
+          <figure class="rv"><div class="media" style="--ar: 1 / 1" data-label="Ruka" data-chip="Ruka"><video muted loop playsinline preload="none" data-pat="static/videos/{clip}_ruka.mp4" aria-label="The same plan executed by the Ruka hand"></video></div></figure>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== LIMITATIONS ===================== -->
+  <section id="limits" class="section sec-alt">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow">Limitations</p>
+        <h2>Pickups from rest are usually missed</h2>
+        <p class="lead">When the fingertips already overlap a resting object in the first frame, a start in the hand can outscore the
+        pickup. Here the kept rollout starts with the plate already in the hand and skips the pickup.</p>
+      </div>
+      <div class="clipview fail-view has-clips" data-sync>
+        <div class="cv-cols" data-cols="3">
+          <figure class="cv-col"><figcaption><span class="cv-k">Input video</span><span class="cv-tag">plate rests on the table</span></figcaption><div class="media" style="--ar: 1 / 1" data-label="Input video"><video muted loop playsinline preload="none" data-src="static/videos/920005_input.mp4"></video></div></figure>
+          <figure class="cv-col is-ours"><figcaption><span class="cv-k">Kept: starts in the hand</span><span class="cv-badge no">not carried</span></figcaption><div class="media" style="--ar: 1 / 1" data-label="Pix2Dex"><video muted loop playsinline preload="none" data-src="static/videos/920005_ours.mp4"></video></div><p class="cv-sub">score 0.37, ranked first</p></figure>
+          <figure class="cv-col"><figcaption><span class="cv-k">A start on the table</span><span class="cv-badge ok">carried</span></figcaption><div class="media" style="--ar: 1 / 1" data-label="A resting start"><video muted loop playsinline preload="none" data-src="static/videos/920005_bestrest.mp4"></video></div><p class="cv-sub">score 0.14, not kept</p></figure>
+        </div>
       </div>
     </div>
   </section>
 
   <!-- ===================== BIBTEX ===================== -->
-  <!-- Hidden until the arXiv version exists: remove "hidden", fill journal and year, and add the nav link back. -->
+  <!-- Hidden until the arXiv version exists: remove "hidden", fill journal and year. -->
   <section id="bibtex" class="section" hidden>
     <div class="wrap narrow">
       <div class="sec-head"><h2>BibTeX</h2></div>
-      <div class="bib ph" data-ph="venue + year">
+      <div class="bib">
         <button class="copy" type="button" aria-label="Copy BibTeX">Copy</button>
-<pre><code>@article{belen_pixels_dexterity,
-  title   = {From Pixels to Physically Consistent Dexterity},
+<pre><code>@article{belen2026pix2dex,
+  title   = {{Pix2Dex}: From Pixels to Physically Consistent Dexterity},
   author  = {Belen, S{\"u}leyman Talha and Kundurac{\i}o{\u{g}}lu, Ece and {\"O}{\u{g}}{\"u}z, {\"O}zg{\"u}r S.},
   journal = {arXiv preprint arXiv:XXXX.XXXXX},
   year    = {20XX}
@@ -452,15 +311,16 @@
 <footer class="footer">
   <div class="wrap footer-inner">
     <img src="static/img/bilkent.svg" alt="" width="28" height="28">
-    <p>From Pixels to Physically Consistent Dexterity · Bilkent University</p>
+    <p>Pix2Dex: From Pixels to Physically Consistent Dexterity · Bilkent University</p>
   </div>
 </footer>
 
 <div class="toast" role="status" aria-live="polite"></div>
-<script src="static/js/main.js" defer></script>
-<script src="static/vendor/three.min.js" defer></script>
-<script src="static/js/p2d3d.js" defer></script>
-<script src="static/js/hero3d.js" defer></script>
-<script src="static/js/method3d.js" defer></script>
+<script src="static/js/main.js?v=1209a" defer></script>
+<script src="static/js/results.js?v=1209a" defer></script>
+<script src="static/js/pixels.js?v=1209e" defer></script>
+<script src="static/js/explore.js?v=1209c" defer></script>
+<script src="static/js/teaser.js?v=1209b" defer></script>
+<script src="static/js/idea.js?v=1209b" defer></script>
 </body>
 </html>

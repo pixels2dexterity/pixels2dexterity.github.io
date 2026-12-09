@@ -20,8 +20,9 @@ window.P2D = (function () {
   var loading = null;
   function load() {
     if (loading) return loading;
-    loading = Promise.all([get("static/hero/hero.json", "json"), get("static/hero/hero.bin", "arrayBuffer"),
-                           get("static/hero/cands.json", "json"), get("static/hero/cands.bin", "arrayBuffer")])
+    var V = "?v=920008s";                    /* bump when static/hero changes, so cached copies are not reused */
+    loading = Promise.all([get("static/hero/hero.json" + V, "json"), get("static/hero/hero.bin" + V, "arrayBuffer"),
+                           get("static/hero/cands.json" + V, "json"), get("static/hero/cands.bin" + V, "arrayBuffer")])
       .then(function (r) {
         var J = r[0], B = r[1], C = r[2], CB = r[3], L = J.layout, M = C.layout;
         return {
@@ -31,7 +32,9 @@ window.P2D = (function () {
           cobj: arr(CB, M.obj), cprop: arr(CB, M.prop), ccam: arr(CB, M.cam), cF: arr(CB, M.F),
           low: [{ v: arr(CB, M.hl), f: arr(CB, M.hl_f), nv: M.hl.shape[2] }, { v: arr(CB, M.hr), f: arr(CB, M.hr_f), nv: M.hr.shape[2] }],
           kf: C.keyframes, est: arr(CB, M.est), estValid: arr(CB, M.est_valid), ef: C.est_frames,
-          cinfo: C.candidates, outline: C.mask_outline, maskSize: C.mask_size, rule: C.rule, object: J.object
+          cinfo: C.candidates, outline: C.mask_outline, maskSize: C.mask_size, rule: C.rule, object: J.object,
+          /* the real image inside the square view (a non-square video is placed on a square around the principal point) */
+          valid: C.valid || [0, 0, C.mask_size[1], C.mask_size[0]]
         };
       });
     return loading;
@@ -177,6 +180,13 @@ window.P2D = (function () {
     out.quaternion.copy(rq).multiply(q).multiply(flipX);
     return out;
   }
+  /* a square crop window {x, y, s} (pixels of the square view) moved inside the real image where it fits */
+  function clampCrop(D, x, y, s) {
+    var v = D.valid, w = v[2] - v[0], h = v[3] - v[1];
+    if (s <= w) x = Math.max(v[0], Math.min(v[2] - s, x));
+    if (s <= h) y = Math.max(v[1], Math.min(v[3] - s, y));
+    return { x: x, y: y, s: s };
+  }
   function vfov(D) { return 2 * Math.atan(D.image[1] / 2 / D.K[1][1]) * 180 / Math.PI; }
 
   function shadowGround(mat) {
@@ -201,12 +211,16 @@ window.P2D = (function () {
 
   /* bounding sphere of the action (root frame): kept object path + both hands, sampled */
   function actionSphere(D, extra) {
+    /* the object path and the hand vertices near it: a hand the retargeter parks away from the scene (one-handed clips)
+       is left out, so it does not shrink the view */
     var P = [], v;
     for (var f = 0; f < D.n; f += 3) {
-      P.push(new T.Vector3(D.obj[f * 7], D.obj[f * 7 + 1], D.obj[f * 7 + 2]));
+      var op = new T.Vector3(D.obj[f * 7], D.obj[f * 7 + 1], D.obj[f * 7 + 2]);
+      P.push(op);
       for (var s = 0; s < 2; s++) for (var j = 0; j < 778; j += 61) {
         var o = ((f * 2 + s) * 778 + j) * 3;
-        P.push(new T.Vector3(D.hands[o] * D.unit, D.hands[o + 1] * D.unit, D.hands[o + 2] * D.unit));
+        var hp = new T.Vector3(D.hands[o] * D.unit, D.hands[o + 1] * D.unit, D.hands[o + 2] * D.unit);
+        if (hp.distanceTo(op) < 0.35) P.push(hp);
       }
     }
     (extra || []).forEach(function (p) { P.push(p); });
@@ -234,7 +248,7 @@ window.P2D = (function () {
     T: T, load: load, lin: lin, isDark: isDark, onTheme: onTheme, pal: pal, lights: lights, clay: clay,
     handMesh: handMesh, setHand: setHand, setEstHand: setEstHand, lowHandMesh: lowHandMesh, setLowHand: setLowHand,
     objGeom: objGeom, setPose: setPose, at: at, pathPoints: pathPoints, pathLine: pathLine, pathTube: pathTube,
-    revealTube: revealTube, camWorld: camWorld, vfov: vfov, shadowGround: shadowGround, deskDisc: deskDisc,
+    revealTube: revealTube, camWorld: camWorld, vfov: vfov, clampCrop: clampCrop, shadowGround: shadowGround, deskDisc: deskDisc,
     actionSphere: actionSphere, camAzimuth: camAzimuth, renderer: renderer,
     reduced: !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches)
   };

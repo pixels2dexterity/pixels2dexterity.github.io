@@ -44,11 +44,13 @@
 
   /* ---------- video slots ---------- */
   var slots = Array.prototype.slice.call(document.querySelectorAll(".media"));
+  function playIt(v) { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
   var io = ("IntersectionObserver" in window) ? new IntersectionObserver(function (entries) {
     entries.forEach(function (en) {
+      en.target._in = en.isIntersecting;
       var v = en.target.querySelector("video");
       if (!v || !en.target.classList.contains("is-loaded") || v.dataset.userPaused === "1" || reduceMotion) return;
-      if (en.isIntersecting) { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+      if (en.isIntersecting) playIt(v);
       else v.pause();
     });
   }, { threshold: 0.15 }) : null;
@@ -68,6 +70,7 @@
       slot.classList.add("is-loaded");
       slot.classList.remove("is-missing");
       if (reduceMotion) { v.pause(); v.controls = true; }
+      else if (slot._in && v.dataset.userPaused !== "1" && !slot.closest("[data-sync]")) playIt(v);
       syncPair(slot);
     }
     function missing() { slot.classList.add("is-missing"); }
@@ -84,6 +87,64 @@
       else { v.dataset.userPaused = "1"; v.pause(); }
     });
     if (io) io.observe(slot);
+  });
+
+  /* ---------- synced video groups ([data-sync]) ----------
+     Videos carry data-src, or data-pat with {clip} filled from the group's data-clip (a [data-clip] button inside the
+     group switches it). Nothing loads until the group is near the viewport; then all start together, the first video
+     leads, and the others are pulled back when they drift. Posters: static/videos/poster/<name>.jpg. */
+  function posterOf(src) { return src.replace("static/videos/", "static/videos/poster/").replace(/\.mp4$/, ".jpg"); }
+  Array.prototype.slice.call(document.querySelectorAll("[data-sync]")).forEach(function (g) {
+    var vids = Array.prototype.slice.call(g.querySelectorAll("video[data-src], video[data-pat]"));
+    if (!vids.length) return;
+    var near = false, token = 0;
+    function srcOf(v) { return v.dataset.pat ? v.dataset.pat.replace(/\{clip\}/g, g.getAttribute("data-clip") || "") : v.dataset.src; }
+    vids.forEach(function (v) { v.poster = posterOf(srcOf(v)); });
+    function load() {
+      var my = ++token, ready = 0;
+      vids.forEach(function (v) {
+        var slot = v.closest(".media");
+        if (slot) slot.classList.remove("is-loaded");
+        v.preload = "auto";
+        v.poster = posterOf(srcOf(v));
+        v.src = srcOf(v);
+        v.addEventListener("canplay", function once() {
+          v.removeEventListener("canplay", once);
+          if (my === token && ++ready === vids.length) start();
+        });
+        v.load();
+      });
+    }
+    function start() {
+      vids.forEach(function (v) { try { v.currentTime = 0; } catch (e) {} });
+      if (reduceMotion) return;
+      var inView = vids.some(function (v) { var s = v.closest(".media"); return s && s._in; });
+      if (inView) vids.forEach(function (v) { if (v.dataset.userPaused !== "1") playIt(v); });
+    }
+    var lead = vids[0];
+    lead.addEventListener("timeupdate", function () {
+      vids.forEach(function (v) {
+        if (v === lead || v.paused || v.readyState < 2) return;
+        if (Math.abs(v.currentTime - lead.currentTime) > 0.1) v.currentTime = lead.currentTime;
+      });
+    });
+    lead.addEventListener("play", function () { vids.forEach(function (v) { if (v !== lead && v.paused && v.readyState >= 2) { v.currentTime = lead.currentTime; playIt(v); } }); });
+    if ("IntersectionObserver" in window) {
+      var nio = new IntersectionObserver(function (es) {
+        if (es[0].isIntersecting && !near) { near = true; load(); nio.disconnect(); }
+      }, { rootMargin: "300px 0px" });
+      nio.observe(g);
+    } else { near = true; load(); }
+    Array.prototype.slice.call(g.querySelectorAll("button[data-clip]")).forEach(function (b) {
+      b.addEventListener("click", function () {
+        var c = b.getAttribute("data-clip");
+        if (c === g.getAttribute("data-clip")) return;
+        g.setAttribute("data-clip", c);
+        g.querySelectorAll("button[data-clip]").forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+        Array.prototype.slice.call(g.querySelectorAll("[data-for-clip]")).forEach(function (e) { e.hidden = e.getAttribute("data-for-clip") !== c; });
+        if (near) load(); else vids.forEach(function (v) { v.poster = posterOf(srcOf(v)); });
+      });
+    });
   });
 
   /* Keep the two videos of a pair (input | simulation) on the same frame. */

@@ -1,0 +1,109 @@
+{
+ "about": "Gallery clips (Set A, physics seed 0). Videos rendered by the paper's figure pipeline (Blender Cycles). Outcome labels are the paper's 'carried' criterion for that rollout.",
+ "clips": [
+  {
+   "id": "920008",
+   "dataset": "OakInk2",
+   "object": "beaker",
+   "start": "starts in the hand",
+   "thumb": "static/videos/thumb/920008.jpg",
+   "files": {
+    "input": "static/videos/920008_input.mp4",
+    "overlay": "static/videos/920008_ours_cam.mp4",
+    "tracker": "static/videos/920008_tracker_obj2.mp4",
+    "ours": "static/videos/920008_ours.mp4",
+    "mocap": "static/videos/920008_mocap.mp4"
+   },
+   "poster": {
+    "input": "static/videos/poster/920008_input.jpg",
+    "tracker": "static/videos/poster/920008_tracker_obj2.jpg",
+    "ours": "static/videos/poster/920008_ours.jpg",
+    "mocap": "static/videos/poster/920008_mocap.jpg"
+   },
+   "outcome": {
+    "tracker": "not carried",
+    "ours": "carried",
+    "mocap": "carried"
+   },
+   "note": "The clip at the top of this page. Pix2Dex keeps a start in the hand with the grasp 8 frames early (gain 0.51) and carries the beaker; the tracker's rollout does not. The tracker's estimate puts the beaker and the hands about a metre above the table, so its rollout plays out in the air; its view follows its own object."
+  },
+  {
+   "id": "920006",
+   "dataset": "OakInk2",
+   "object": "pear",
+   "start": "starts in the hand",
+   "thumb": "static/videos/thumb/920006.jpg",
+   "files": {
+    "input": "static/videos/920006_input.mp4",
+    "overlay": "static/videos/920006_ours_cam.mp4",
+    "tracker": "static/videos/920006_tracker.mp4",
+    "ours": "static/videos/920006_ours.mp4",
+    "mocap": "static/videos/920006_mocap.mp4"
+   },
+   "poster": {
+    "input": "static/videos/poster/920006_input.jpg",
+    "tracker": "static/videos/poster/920006_tracker.jpg",
+    "ours": "static/videos/poster/920006_ours.jpg",
+    "mocap": "static/videos/poster/920006_mocap.jpg"
+   },
+   "outcome": {
+    "tracker": "carried",
+    "ours": "carried",
+    "mocap": "carried"
+   },
+   "note": "All three rollouts carry the pear. Pix2Dex keeps a start in the hand with the grasp 8 frames early (gain 0.87)."
+  },
+  {
+   "id": "910013",
+   "dataset": "H2O",
+   "object": "book",
+   "start": "starts in the hand",
+   "thumb": "static/videos/thumb/910013.jpg",
+   "files": {
+    "input": "static/videos/910013_input.mp4",
+    "overlay": "static/videos/910013_ours_cam.mp4",
+    "tracker": "static/videos/910013_tracker.mp4",
+    "ours": "static/videos/910013_ours.mp4",
+    "mocap": "static/videos/910013_mocap.mp4"
+   },
+   "poster": {
+    "input": "static/videos/poster/910013_input.jpg",
+    "tracker": "static/videos/poster/910013_tracker.jpg",
+    "ours": "static/videos/poster/910013_ours.jpg",
+    "mocap": "static/videos/poster/910013_mocap.jpg"
+   },
+   "outcome": {
+    "tracker": "not carried",
+    "ours": "carried",
+    "mocap": "carried"
+   },
+   "note": "Pix2Dex keeps a held start with the grasp 16 frames earlier than estimated, and carries the book; the tracker's rollout does not."
+  },
+  {
+   "id": "002185",
+   "dataset": "HOT3D",
+   "object": "potato masher",
+   "start": "starts in the hand",
+   "thumb": "static/videos/thumb/002185.jpg",
+   "files": {
+    "input": "static/videos/002185_input.mp4",
+    "overlay": "static/videos/002185_ours_cam.mp4",
+    "tracker": "static/videos/002185_tracker.mp4",
+    "ours": "static/videos/002185_ours.mp4",
+    "mocap": "static/videos/002185_mocap.mp4"
+   },
+   "poster": {
+    "input": "static/videos/poster/002185_input.jpg",
+    "tracker": "static/videos/poster/002185_tracker.jpg",
+    "ours": "static/videos/poster/002185_ours.jpg",
+    "mocap": "static/videos/poster/002185_mocap.jpg"
+   },
+   "outcome": {
+    "tracker": "carried",
+    "ours": "carried",
+    "mocap": "carried"
+   },
+   "note": "All three rollouts carry the masher. Pix2Dex keeps a held start with the grip turned 180° and the grasp 8 frames early (gain 0.34)."
+  }
+ ]
+}

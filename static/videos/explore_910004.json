@@ -1,0 +1,243 @@
+{
+ "about": "Hypothesis explorer, 910004 (Set A, physics seed 0): score = the paper's gain s_k; outcome measured on the last simulated frame (see site_media_build_b/make_explore_json.py).",
+ "clip": "910004",
+ "object": "can",
+ "kept": "H2D0",
+ "starts": {
+  "rest": "on the table",
+  "held": "in the hand",
+  "held180": "in the hand, turned 180°",
+  "nearer": "2–4 cm nearer",
+  "farther": "2–4 cm farther"
+ },
+ "taus": {
+  "-16": "16 frames early",
+  "-8": "8 frames early",
+  "0": "as estimated",
+  "8": "8 frames late"
+ },
+ "all20": "static/videos/910004_x_hyps20.mp4",
+ "hyps": [
+  {
+   "tag": "B2c0",
+   "start": "rest",
+   "mode": "R",
+   "tau": -16,
+   "score": 0.303,
+   "rank": 9,
+   "outcome": "falls over",
+   "physics": "static/videos/910004_x_B2c0.mp4",
+   "video": "static/videos/910004_x_B2c0_cam.mp4"
+  },
+  {
+   "tag": "B2c2",
+   "start": "rest",
+   "mode": "R",
+   "tau": -8,
+   "score": 0.069,
+   "rank": 19,
+   "outcome": "falls over",
+   "physics": "static/videos/910004_x_B2c2.mp4",
+   "video": "static/videos/910004_x_B2c2_cam.mp4"
+  },
+  {
+   "tag": "B2c4",
+   "start": "rest",
+   "mode": "R",
+   "tau": 0,
+   "score": 0.256,
+   "rank": 11,
+   "outcome": "stands",
+   "physics": "static/videos/910004_x_B2c4.mp4",
+   "video": "static/videos/910004_x_B2c4_cam.mp4"
+  },
+  {
+   "tag": "B2c6",
+   "start": "rest",
+   "mode": "R",
+   "tau": 8,
+   "score": -0.17,
+   "rank": 20,
+   "outcome": "stands",
+   "physics": "static/videos/910004_x_B2c6.mp4",
+   "video": "static/videos/910004_x_B2c6_cam.mp4"
+  },
+  {
+   "tag": "B2c16",
+   "start": "held",
+   "mode": "H",
+   "tau": -16,
+   "score": 0.203,
+   "rank": 14,
+   "outcome": "falls over",
+   "physics": "static/videos/910004_x_B2c16.mp4",
+   "video": "static/videos/910004_x_B2c16_cam.mp4"
+  },
+  {
+   "tag": "B2c18",
+   "start": "held",
+   "mode": "H",
+   "tau": -8,
+   "score": 0.607,
+   "rank": 4,
+   "outcome": "stands",
+   "physics": "static/videos/910004_x_B2c18.mp4",
+   "video": "static/videos/910004_x_B2c18_cam.mp4"
+  },
+  {
+   "tag": "B2c20",
+   "start": "held",
+   "mode": "H",
+   "tau": 0,
+   "score": 0.181,
+   "rank": 16,
+   "outcome": "falls over",
+   "physics": "static/videos/910004_x_B2c20.mp4",
+   "video": "static/videos/910004_x_B2c20_cam.mp4"
+  },
+  {
+   "tag": "B2c22",
+   "start": "held",
+   "mode": "H",
+   "tau": 8,
+   "score": 0.251,
+   "rank": 13,
+   "outcome": "stands",
+   "physics": "static/videos/910004_x_B2c22.mp4",
+   "video": "static/videos/910004_x_B2c22_cam.mp4"
+  },
+  {
+   "tag": "B2c24",
+   "start": "held180",
+   "mode": "H",
+   "tau": -16,
+   "score": 0.583,
+   "rank": 5,
+   "outcome": "stands",
+   "physics": "static/videos/910004_x_B2c24.mp4",
+   "video": "static/videos/910004_x_B2c24_cam.mp4"
+  },
+  {
+   "tag": "B2c26",
+   "start": "held180",
+   "mode": "H",
+   "tau": -8,
+   "score": 0.612,
+   "rank": 3,
+   "outcome": "stands",
+   "physics": "static/videos/910004_x_B2c26.mp4",
+   "video": "static/videos/910004_x_B2c26_cam.mp4"
+  },
+  {
+   "tag": "B2c28",
+   "start": "held180",
+   "mode": "H",
+   "tau": 0,
+   "score": 0.164,
+   "rank": 17,
+   "outcome": "falls over",
+   "physics": "static/videos/910004_x_B2c28.mp4",
+   "video": "static/videos/910004_x_B2c28_cam.mp4"
+  },
+  {
+   "tag": "B2c30",
+   "start": "held180",
+   "mode": "H",
+   "tau": 8,
+   "score": 0.201,
+   "rank": 15,
+   "outcome": "left in the air",
+   "physics": "static/videos/910004_x_B2c30.mp4",
+   "video": "static/videos/910004_x_B2c30_cam.mp4"
+  },
+  {
+   "tag": "H2D0",
+   "start": "nearer",
+   "mode": "H",
+   "tau": -16,
+   "score": 0.649,
+   "rank": 1,
+   "outcome": "stands",
+   "physics": "static/videos/910004_x_H2D0.mp4",
+   "video": "static/videos/910004_x_H2D0_cam.mp4"
+  },
+  {
+   "tag": "H2D1",
+   "start": "nearer",
+   "mode": "H",
+   "tau": -8,
+   "score": 0.638,
+   "rank": 2,
+   "outcome": "stands",
+   "physics": "static/videos/910004_x_H2D1.mp4",
+   "video": "static/videos/910004_x_H2D1_cam.mp4"
+  },
+  {
+   "tag": "H2D2",
+   "start": "nearer",
+   "mode": "H",
+   "tau": 0,
+   "score": 0.514,
+   "rank": 6,
+   "outcome": "stands",
+   "physics": "static/videos/910004_x_H2D2.mp4",
+   "video": "static/videos/910004_x_H2D2_cam.mp4"
+  },
+  {
+   "tag": "H2D3",
+   "start": "nearer",
+   "mode": "H",
+   "tau": 8,
+   "score": 0.379,
+   "rank": 7,
+   "outcome": "stands",
+   "physics": "static/videos/910004_x_H2D3.mp4",
+   "video": "static/videos/910004_x_H2D3_cam.mp4"
+  },
+  {
+   "tag": "H2D4",
+   "start": "farther",
+   "mode": "H",
+   "tau": -16,
+   "score": 0.079,
+   "rank": 18,
+   "outcome": "falls over",
+   "physics": "static/videos/910004_x_H2D4.mp4",
+   "video": "static/videos/910004_x_H2D4_cam.mp4"
+  },
+  {
+   "tag": "H2D5",
+   "start": "farther",
+   "mode": "H",
+   "tau": -8,
+   "score": 0.326,
+   "rank": 8,
+   "outcome": "stands",
+   "physics": "static/videos/910004_x_H2D5.mp4",
+   "video": "static/videos/910004_x_H2D5_cam.mp4"
+  },
+  {
+   "tag": "H2D6",
+   "start": "farther",
+   "mode": "H",
+   "tau": 0,
+   "score": 0.265,
+   "rank": 10,
+   "outcome": "falls over",
+   "physics": "static/videos/910004_x_H2D6.mp4",
+   "video": "static/videos/910004_x_H2D6_cam.mp4"
+  },
+  {
+   "tag": "H2D7",
+   "start": "farther",
+   "mode": "H",
+   "tau": 8,
+   "score": 0.255,
+   "rank": 12,
+   "outcome": "left in the air",
+   "physics": "static/videos/910004_x_H2D7.mp4",
+   "video": "static/videos/910004_x_H2D7_cam.mp4"
+  }
+ ],
+ "start_with": "B2c2"
+}
