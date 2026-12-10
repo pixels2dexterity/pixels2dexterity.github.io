@@ -23,7 +23,7 @@ static/js/explore.js        hypothesis explorer: pick a start and a grasp time, 
                             physics, with its score and rank (static/videos/explore_<clip>.json, <clip>_x_<tag>*.mp4)
 static/js/*3d.js, static/hero/, static/vendor/
                             the earlier interactive 3D teaser and method deck: kept, not loaded
-static/img/                 logo-mix-*.png (emblem and tab icon: a Blender clay hand in front of randomly coloured pixels), Bilkent emblem; favicon.svg is an older draft, unused
+static/img/                 logo-px-*.png (emblem and tab icon, 10 Dec: the Blender clay hand in front of a wall of glowing 3D pixel tiles, full-bleed square), Bilkent emblem; logo-mix-*.png (the earlier flat-pixel emblem) and favicon.svg are older drafts, unused
 static/videos/              rendered videos, posters, picker thumbnails, gallery manifest, explorer data
 .nojekyll                   tells GitHub Pages to serve the files as they are
 ```
