@@ -270,6 +270,8 @@
   function onScroll() {
     var y = window.scrollY + 120, on = -1;
     secs.forEach(function (s, i) { if (s && s.offsetTop <= y) on = i; });
+    /* at the very bottom the last, short section (BibTeX) never reaches the top: mark it once the page ends */
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) on = links.length - 1;
     links.forEach(function (a, i) { a.classList.toggle("is-on", i === on); });
   }
   window.addEventListener("scroll", onScroll, { passive: true });

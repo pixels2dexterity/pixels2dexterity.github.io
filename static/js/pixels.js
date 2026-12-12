@@ -104,7 +104,7 @@
     if (intro && done) intro = false;
     if (!reduce && visible) raf = requestAnimationFrame(frame);
   }
-  function kick() { if (!raf) raf = requestAnimationFrame(frame); }
+  function kick() { if (!raf && mask) raf = requestAnimationFrame(frame); }   /* nothing to draw until the word has been measured */
 
   function start() {
     palette();
@@ -112,9 +112,10 @@
     word.classList.add("px-on");
     kick();
   }
+  /* if the word had no size yet when the fonts loaded (page opened hidden or still laying out), start once it does */
   (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(start);
 
-  if ("ResizeObserver" in window) new ResizeObserver(function () { if (cells.length && build()) kick(); }).observe(word);
+  if ("ResizeObserver" in window) new ResizeObserver(function () { if (!mask) start(); else if (build()) kick(); }).observe(word);
   if ("IntersectionObserver" in window) new IntersectionObserver(function (es) { visible = es[0].isIntersecting; if (visible) kick(); }).observe(word);
   document.addEventListener("visibilitychange", function () { visible = !document.hidden; if (visible) kick(); });
   new MutationObserver(function () { palette(); kick(); }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
