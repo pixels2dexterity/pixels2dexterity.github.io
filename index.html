@@ -26,7 +26,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&family=Geist+Mono:wght@400..600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="static/css/style.css?v=1209a">
-  <link rel="stylesheet" href="static/css/home.css?v=1209m">
+  <link rel="stylesheet" href="static/css/home.css?v=1213b">
   <script>
     /* Apply a stored theme before first paint. */
     (function () {
@@ -117,7 +117,7 @@
       </div>
       <div class="pb-demo" data-sync>
         <figure class="pb-c"><figcaption><span class="pb-n">Input video</span></figcaption><div class="media" style="--ar: 1 / 1" data-label="Input video"><video muted loop playsinline preload="none" data-src="static/videos/920008_input.mp4" aria-label="A person moves a beaker across the table and sets it down"></video></div><p>A person moves a beaker across the table and sets it down.</p></figure>
-        <figure class="pb-c pb-bad"><figcaption><span class="pb-n">RGB tracker, in physics</span><span class="cv-badge no">not carried</span></figcaption><div class="media" style="--ar: 1 / 1" data-label="RGB tracker in physics"><video muted loop playsinline preload="none" data-src="static/videos/pb_920008.mp4" aria-label="Simulated hands following the tracker's beaker pose"></video></div><p>Its beaker starts a metre above the table, turns sideways in the hand and is never set down.</p></figure>
+        <figure class="pb-c pb-bad"><figcaption><span class="pb-n">RGB tracker, in physics</span><span class="cv-badge no">not carried</span></figcaption><div class="media" style="--ar: 1 / 1" data-label="RGB tracker in physics"><video muted loop playsinline preload="none" data-src="static/videos/920008_tracker_tabled.mp4" aria-label="Simulated hands following the tracker's beaker pose"></video></div><p>Its beaker turns sideways in the hand, ends up held in the air and is never set down.</p><p class="pb-fn">Table at its true height. The paper's run sets it from the tracker's own poses, a metre too low on this clip; not carried in either run.</p></figure>
         <figure class="pb-c pb-good"><figcaption><span class="pb-n">Pix2Dex, in physics</span><span class="cv-badge ok">carried</span></figcaption><div class="media" style="--ar: 1 / 1" data-label="Pix2Dex in physics"><video muted loop playsinline preload="none" data-src="static/videos/920008_ours.mp4" aria-label="Simulated hands carrying the beaker upright and setting it down"></video></div><p>Same video, same hands: carried upright and set down on the table.</p></figure>
       </div>
       <div class="pb-stat pb-wide">

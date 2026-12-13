@@ -5,7 +5,9 @@ Static project page: plain HTML, CSS and a little JavaScript. No build step. The
 
 Since the 9 Dec 2026 redesign the page shows one idea per section, with real rollouts as the only illustrations:
 title with "Pixels" filled with moving pixels -> the idea in three acts (to watch) -> the problem (an RGB tracker's
-object pose executed in physics, static/videos/pb_<clip>.mp4, next to the wrist vs object error rates from the paper)
+object pose executed in physics, static/videos/920008_tracker_tabled.mp4, next to the wrist vs object error rates from the
+paper; since 13 Dec a rerun of the paper's tracker run with the table at its true height, labelled on the page, because
+the paper's run put the table a metre low under the tracker's jumped poses; the older pb_920008.mp4 is unused)
 -> a deck of clips -> the hypothesis explorer (clip 910004, where the kept hypothesis clearly leads) -> results (three
 numbers and the four-column gallery) -> robot hands -> limitations.
 

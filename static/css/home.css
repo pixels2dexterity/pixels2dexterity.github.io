@@ -396,7 +396,8 @@ h3, .claim-h, .ex-head h3, .steps h3 { letter-spacing: -.03em; }
 .pb-bad .media { box-shadow: 0 0 0 2px color-mix(in srgb, var(--red) 55%, transparent); }
 .pb-good .media { box-shadow: 0 0 0 2px var(--c-ours); }
 .pb-c p { margin: 12px 2px 0; font-size: .9rem; line-height: 1.5; color: var(--ink-2); }
+.pb-c p.pb-fn { margin-top: 6px; font-size: .74rem; line-height: 1.45; color: var(--ink-3); }
 .pb-wide { margin-top: 18px; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 36px; align-items: center; }
 .pb-wide .pb-d { margin: 0; }
 @media (max-width: 900px) { .pb-wide { grid-template-columns: 1fr; gap: 18px; } .pb-demo { padding: 10px; gap: 8px; } }
-@media (max-width: 760px) { .pb-c p { font-size: .76rem; } .pb-n { font-size: .72rem; } .pb-c .cv-badge { display: none; } }
+@media (max-width: 760px) { .pb-c p { font-size: .76rem; } .pb-c p.pb-fn { font-size: .66rem; } .pb-n { font-size: .72rem; } .pb-c .cv-badge { display: none; } }
